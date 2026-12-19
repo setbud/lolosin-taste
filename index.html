@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id" data-type="software" data-theme="terang" data-fscale="1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="description" content="Lolosin: ruang latihan SKD CPNS — TWK, TIU, dan TKP dengan Tes Kesiapan, drilling per topik, Utang Review, Rumus &amp; Materi, dan simulasi Try Out CAT. Gratis, tanpa login wajib." />
+    <meta name="theme-color" id="metaThemeColor" content="#F6F3EC" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Lolosin — Latihan SKD CPNS" />
+    <meta property="og:description" content="Ukur kesiapan TWK, TIU, dan TKP terhadap passing grade resmi. 5.760 soal, 10 paket Try Out CAT, drilling per topik, dan Utang Review. Gratis." />
+    <link rel="canonical" href="https://setbud.github.io/lolosin-taste/" />
+    <meta property="og:url" content="https://setbud.github.io/lolosin-taste/" />
+    <meta property="og:image" content="https://setbud.github.io/lolosin-taste/assets/og-lolosin.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lolosin — Latihan SKD CPNS" />
+    <meta name="twitter:description" content="5.760 soal SKD CPNS, 10 paket Try Out CAT, drilling per topik, Utang Review, serta Rumus &amp; Materi. Gratis, login opsional." />
+    <meta name="twitter:image" content="https://setbud.github.io/lolosin-taste/assets/og-lolosin.png" />
+    <link rel="icon" type="image/webp" href="icon.webp" />
+    <title>Beranda — Lolosin</title>
+    <link rel="stylesheet" href="assets/font.css" />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script>
+      /* Terapkan tema & skala font tersimpan sebelum gambar pertama (anti-FOUC). */
+      (function () {
+        try {
+          var t = localStorage.getItem("lolosin.theme");
+          if (t !== "gelap" && t !== "terang" && t !== "sepia") t = "terang";
+          document.documentElement.setAttribute("data-theme", t);
+          document.documentElement.style.colorScheme = t === "gelap" ? "dark" : "light";
+          var tc = t === "gelap" ? "#181613" : t === "sepia" ? "#EFE5D1" : "#F6F3EC";
+          var m = document.getElementById("metaThemeColor");
+          if (m) m.setAttribute("content", tc);
+          var f = parseInt(localStorage.getItem("lolosin.fscale"), 10);
+          if (!(f >= 0 && f <= 3)) f = 1;
+          document.documentElement.setAttribute("data-fscale", String(f));
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#app" class="skip-link visually-hidden">Lewati ke konten utama</a>
+
+    <header class="topbar">
+      <div class="topbar-in">
+        <button type="button" class="brand" data-nav="home" aria-label="Lolosin, kembali ke Beranda">
+          <svg class="brand-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span class="ts-title brand-name">Lolosin</span>
+        </button>
+
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <button type="button" class="nav-toggle" id="navToggle" popovertarget="nav-menu" aria-controls="nav-menu" aria-expanded="false" aria-label="Buka menu navigasi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span>Menu</span>
+          </button>
+
+          <div id="nav-menu" popover="auto" class="nav-list">
+            <button type="button" data-nav="home">Beranda</button>
+            <button type="button" data-nav="latihan">Latihan</button>
+            <button type="button" data-nav="tryout">Try Out</button>
+            <button type="button" data-nav="materi">Materi</button>
+            <button type="button" data-nav="bahas">Pembahasan</button>
+            <button type="button" data-nav="stats">Statistik</button>
+          </div>
+        </nav>
+
+        <div class="top-actions">
+          <button type="button" class="icon-pill" id="themeQuickBtn" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">
+            <span id="themeQuickIco" aria-hidden="true"></span>
+            <span class="pill-lbl" id="themeQuickLbl">Terang</span>
+          </button>
+          <button type="button" class="btn ghost xs" id="acctBtn" onclick="openAccount()">Masuk</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <!-- Native modal <dialog> for confirmations, sheets, CAT mobile navigator, account -->
+    <dialog class="sheet-dlg" id="sheetDlg" closedby="any" aria-labelledby="sheetTitle">
+      <div class="sheet-box" id="sheetBox"></div>
+    </dialog>
+
+    <!-- Native modal <dialog> for image / SVG lightbox zoom -->
+    <dialog class="lightbox-dlg" id="lightboxDlg" closedby="any" aria-label="Pratinjau gambar diperbesar">
+      <button type="button" class="lb-close" onclick="closeLightbox()">Tutup</button>
+      <div class="lb-box" id="lbBox"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,1534 @@
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": "TIU",
+      "label": "TIU",
+      "groups": [
+        {
+          "name": "Verbal",
+          "topics": [
+            {
+              "id": "silogisme",
+              "title": "Silogisme",
+              "summary": "Silogisme menarik kesimpulan yang pasti dari premis. Kesimpulan hanya boleh memakai hubungan yang benar-benar diberikan, bukan pengetahuan luar atau dugaan yang terasa wajar.",
+              "points": [
+                "Semua A adalah B dan semua B adalah C, maka semua A adalah C.",
+                "Jika P maka Q; P terjadi, maka Q. Jika Q tidak terjadi, maka P tidak terjadi.",
+                "Sebagian tidak dapat diperlakukan sebagai semua.",
+                "Tidak ada A yang B berarti A dan B saling terpisah."
+              ],
+              "steps": [
+                "Tandai kata semua, sebagian, tidak ada, jika, hanya jika, dan kecuali.",
+                "Gambar lingkaran atau panah hubungan.",
+                "Uji kesimpulan pada semua kemungkinan yang masih sesuai premis."
+              ],
+              "traps": [
+                "Menganggap 'jika P maka Q' berarti Q pasti menyebabkan P.",
+                "Menarik kesimpulan dari dua premis yang tidak terhubung."
+              ],
+              "example": "Contoh: semua arsip digital terenkripsi; berkas ini arsip digital. Kesimpulan pastinya berkas ini terenkripsi."
+            },
+            {
+              "id": "penalaran-induktif",
+              "title": "Penalaran Induktif",
+              "summary": "Penalaran induktif menemukan pola, tren, atau prinsip umum dari beberapa informasi, lalu memilih kesimpulan yang paling mungkin benar. Kesimpulannya kuat bila pola konsisten dan tidak dilompatkan terlalu jauh.",
+              "points": [
+                "Bedakan pola yang berulang dari kebetulan sesaat.",
+                "Perhatikan arah perubahan, pengecualian, dan jumlah contoh.",
+                "Kesimpulan induktif bersifat paling mungkin, bukan kepastian mutlak."
+              ],
+              "steps": [
+                "Susun informasi menurut urutan atau kelompok yang relevan.",
+                "Cari hubungan yang muncul berulang dan uji pada semua contoh.",
+                "Pilih kesimpulan yang paling hemat dan tidak menambah klaim baru."
+              ],
+              "traps": [
+                "Menggeneralisasi dari satu contoh.",
+                "Menganggap dua hal yang bergerak bersama pasti saling menyebabkan.",
+                "Memilih kesimpulan yang lebih luas daripada data."
+              ],
+              "example": "Contoh: empat loket yang memakai antrean digital mencatat waktu tunggu lebih singkat; kesimpulan paling mungkin ialah antrean digital berkaitan dengan layanan yang lebih cepat, bukan pasti selalu berhasil di semua tempat."
+            },
+            {
+              "id": "penalaran-analitis",
+              "title": "Penalaran Analitis",
+              "summary": "Penalaran analitis menyusun orang, benda, urutan, atau jadwal berdasarkan batasan. Kuncinya adalah mencatat yang pasti lebih dahulu, lalu memakai eliminasi secara sistematis.",
+              "points": [
+                "Batasan mutlak lebih kuat daripada kemungkinan.",
+                "Kata tepat sebelum/sesudah berbeda dari sekadar sebelum/sesudah.",
+                "Satu penempatan dapat memicu rangkaian penempatan lain."
+              ],
+              "steps": [
+                "Buat tabel posisi atau kisi orang–sifat.",
+                "Isi fakta yang tidak bercabang, lalu tandai larangan.",
+                "Uji opsi terhadap semua batasan, bukan satu batasan saja."
+              ],
+              "traps": [
+                "Menganggap urutan penyebutan sama dengan urutan posisi.",
+                "Berhenti setelah menemukan susunan yang mungkin padahal ditanya yang pasti."
+              ],
+              "example": "Contoh: A tepat di kiri B dan C di ujung kanan; susunan yang menaruh B di ujung kanan langsung gugur."
+            }
+          ]
+        },
+        {
+          "name": "Numerik",
+          "topics": [
+            {
+              "id": "aritmetika-dasar",
+              "title": "Aritmetika Dasar",
+              "summary": "Aritmetika dasar menguji ketepatan operasi dan urutan pengerjaan. Banyak kesalahan berasal dari tanda negatif, pecahan, dan tanda kurung, bukan dari konsep yang sulit.",
+              "points": [
+                "Urutan: kurung, pangkat/akar, kali/bagi, lalu tambah/kurang.",
+                "Kali dan bagi setara; kerjakan dari kiri ke kanan.",
+                "Pecahan disamakan penyebutnya untuk tambah/kurang.",
+                "Sederhanakan faktor bersama sebelum mengalikan bilangan besar."
+              ],
+              "steps": [
+                "Lingkari operasi yang harus didahulukan.",
+                "Ubah persen atau desimal menjadi pecahan bila lebih sederhana.",
+                "Periksa kewajaran hasil dengan pembulatan."
+              ],
+              "traps": [
+                "Menghitung tambah sebelum kali.",
+                "Kehilangan tanda negatif saat membuka kurung."
+              ],
+              "example": "Contoh: 8 + 3 × (10 − 6) = 8 + 12 = 20."
+            },
+            {
+              "id": "persen-diskon",
+              "title": "Persen & Diskon",
+              "summary": "Persen berarti per seratus. Pada perubahan berurutan, dasar perhitungan berubah setiap tahap sehingga persen tidak boleh langsung dijumlahkan.",
+              "points": [
+                "Nilai persen = persen/100 × nilai awal.",
+                "Harga setelah diskon d% = harga awal × (1 − d/100).",
+                "Kenaikan lalu penurunan dengan persen sama tidak kembali ke awal.",
+                "Persen perubahan = selisih/nilai awal × 100%."
+              ],
+              "steps": [
+                "Tentukan nilai yang menjadi dasar pada tiap tahap.",
+                "Pakai faktor pengali agar perubahan berurutan lebih cepat.",
+                "Balik perhitungan untuk memeriksa harga awal."
+              ],
+              "traps": [
+                "Menjumlahkan diskon 20% dan 10% menjadi 30%.",
+                "Memakai nilai akhir sebagai dasar persen perubahan."
+              ],
+              "example": "Contoh: Rp200.000 diskon 25% lalu 10% menjadi 200.000 × 0,75 × 0,90 = Rp135.000."
+            },
+            {
+              "id": "rasio-perbandingan",
+              "title": "Rasio & Perbandingan",
+              "summary": "Rasio membandingkan besaran sejenis. Perbandingan dapat senilai bila keduanya naik bersama, atau berbalik nilai bila hasil kali keduanya tetap.",
+              "points": [
+                "a:b = c:d berarti ad = bc.",
+                "Jumlah bagian dipakai untuk membagi total.",
+                "Perbandingan berbalik nilai: pekerja × waktu tetap bila beban sama.",
+                "Satuan harus disamakan sebelum dibandingkan."
+              ],
+              "steps": [
+                "Tentukan apakah hubungan senilai atau berbalik nilai.",
+                "Tulis rasio dalam satuan yang sama.",
+                "Cari nilai satu bagian sebelum mencari bagian yang ditanya."
+              ],
+              "traps": [
+                "Menambah kedua sisi rasio dengan bilangan yang sama.",
+                "Mencampur cm dan m atau menit dan jam."
+              ],
+              "example": "Contoh: perbandingan 3:5 dengan total 64 memberi satu bagian 8, sehingga kedua nilai adalah 24 dan 40."
+            },
+            {
+              "id": "kecepatan-jarak-waktu",
+              "title": "Kecepatan, Jarak & Waktu",
+              "summary": "Hubungan pokoknya jarak sama dengan kecepatan dikali waktu. Soal bergerak berhadapan atau menyusul diselesaikan dengan kecepatan relatif.",
+              "points": [
+                "jarak = kecepatan × waktu.",
+                "Berhadapan: kecepatan dijumlahkan.",
+                "Menyusul searah: kecepatan dikurangkan.",
+                "Kecepatan rata-rata = total jarak/total waktu, bukan rata-rata kecepatan."
+              ],
+              "steps": [
+                "Samakan satuan km/jam, m/detik, jam, dan menit.",
+                "Gambar arah gerak dan titik awal.",
+                "Tentukan apakah yang dicari waktu bertemu, jarak sisa, atau posisi."
+              ],
+              "traps": [
+                "Mengabaikan waktu berangkat yang berbeda.",
+                "Merata-ratakan dua kecepatan untuk perjalanan pulang-pergi."
+              ],
+              "example": "Contoh: dua kendaraan berjarak 180 km dan saling mendekat 60 serta 40 km/jam bertemu setelah 180/100 = 1,8 jam."
+            },
+            {
+              "id": "kerja-bersama",
+              "title": "Kerja Bersama",
+              "summary": "Soal kerja bersama memakai laju, yaitu bagian pekerjaan yang selesai dalam satu satuan waktu. Laju pekerja dapat dijumlahkan, tetapi waktunya tidak.",
+              "points": [
+                "Jika A selesai dalam a jam, lajunya 1/a pekerjaan per jam.",
+                "Laju gabungan = jumlah laju masing-masing.",
+                "Waktu gabungan = 1/laju gabungan.",
+                "Pekerjaan yang sudah selesai dikurangkan dari total 1."
+              ],
+              "steps": [
+                "Ubah setiap waktu menjadi laju.",
+                "Hitung bagian yang selesai pada fase sebelum pekerja lain bergabung.",
+                "Selesaikan sisa pekerjaan dengan laju fase berikutnya."
+              ],
+              "traps": [
+                "Menjumlahkan waktu penyelesaian.",
+                "Menganggap dua pekerja selalu tepat dua kali lebih cepat tanpa melihat laju."
+              ],
+              "example": "Contoh: A 6 jam dan B 3 jam mempunyai laju 1/6+1/3=1/2, jadi bersama selesai 2 jam."
+            },
+            {
+              "id": "barisan-aritmetika",
+              "title": "Barisan Aritmetika",
+              "summary": "Barisan aritmetika berubah dengan selisih tetap. Deretnya adalah jumlah suku-suku, sehingga rumus suku dan rumus jumlah tidak boleh tertukar.",
+              "points": [
+                "Suku ke-n: Un = a + (n−1)b.",
+                "Jumlah n suku: Sn = n/2 × (a + Un).",
+                "Suku tengah dari jumlah ganjil dapat membantu mencari total.",
+                "Selisih dua suku dibagi selisih nomornya menghasilkan b."
+              ],
+              "steps": [
+                "Identifikasi a, b, dan n.",
+                "Jika dua suku diketahui, cari b lebih dahulu.",
+                "Periksa apakah soal meminta suku tertentu atau jumlah."
+              ],
+              "traps": [
+                "Memakai n × b, bukan (n−1)b.",
+                "Menghitung banyak suku dari selisih nilai tanpa menambah satu."
+              ],
+              "example": "Contoh: 4, 9, 14, ... suku ke-12 adalah 4+11×5=59."
+            },
+            {
+              "id": "barisan-geometri",
+              "title": "Barisan Geometri",
+              "summary": "Barisan geometri berubah dengan rasio tetap. Tanda rasio menentukan apakah suku berganti tanda, sedangkan besar rasio menentukan pertumbuhan atau penyusutan.",
+              "points": [
+                "Suku ke-n: Un = a × r^(n−1).",
+                "Jumlah n suku: Sn = a(r^n−1)/(r−1) untuk r ≠ 1.",
+                "Rasio diperoleh dari suku berikutnya dibagi suku sebelumnya.",
+                "Jika |r|<1, suku makin mendekati nol."
+              ],
+              "steps": [
+                "Cari rasio dari dua suku berurutan.",
+                "Hitung pangkat n−1 dengan hati-hati.",
+                "Bedakan jumlah hingga dan suku tertentu."
+              ],
+              "traps": [
+                "Menambah rasio seperti selisih aritmetika.",
+                "Salah tanda pada pangkat ganjil/genap."
+              ],
+              "example": "Contoh: 3, 6, 12, ... suku ke-7 adalah 3×2^6=192."
+            },
+            {
+              "id": "aljabar-persamaan",
+              "title": "Aljabar & Persamaan",
+              "summary": "Aljabar mengubah cerita menjadi hubungan simbolik. Persamaan harus dijaga seimbang: operasi yang dilakukan di satu ruas juga dilakukan di ruas lain.",
+              "points": [
+                "Pindahkan suku dengan operasi lawan.",
+                "Kalikan semua suku saat membuka kurung.",
+                "Sistem dua persamaan dapat diselesaikan dengan substitusi atau eliminasi.",
+                "Akar persamaan kuadrat diperiksa terhadap konteks, misalnya panjang tidak negatif."
+              ],
+              "steps": [
+                "Definisikan variabel dan satuannya.",
+                "Sederhanakan tiap ruas sebelum memindahkan suku.",
+                "Substitusikan jawaban ke soal asal."
+              ],
+              "traps": [
+                "Membagi hanya sebagian suku.",
+                "Kehilangan solusi saat membagi kedua ruas dengan variabel."
+              ],
+              "example": "Contoh: 3(x−2)=21 menjadi x−2=7, sehingga x=9."
+            },
+            {
+              "id": "himpunan-diagram-venn",
+              "title": "Himpunan & Diagram Venn",
+              "summary": "Diagram Venn memisahkan anggota yang hanya berada di satu kelompok, irisan dua kelompok, dan bagian luar keduanya. Daerah irisan tidak boleh dihitung dua kali.",
+              "points": [
+                "n(A∪B)=n(A)+n(B)−n(A∩B).",
+                "Hanya A = n(A)−n(A∩B).",
+                "Total semesta = gabungan + yang tidak masuk keduanya.",
+                "Untuk tiga himpunan, irisan bertiga perlu dikoreksi kembali."
+              ],
+              "steps": [
+                "Isi irisan paling tengah lebih dahulu.",
+                "Turunkan daerah 'hanya' dari total tiap kelompok.",
+                "Jumlahkan semua daerah untuk memeriksa total semesta."
+              ],
+              "traps": [
+                "Menjumlahkan A dan B tanpa mengurangkan irisan.",
+                "Menganggap 'A atau B' berarti tepat satu kelompok."
+              ],
+              "example": "Contoh: 30 suka teh, 25 suka kopi, 10 suka keduanya; yang suka salah satu atau keduanya adalah 45."
+            },
+            {
+              "id": "peluang-kombinatorika",
+              "title": "Peluang & Kombinatorika",
+              "summary": "Kombinatorika menghitung banyak susunan atau pilihan, sedangkan peluang membandingkan hasil yang diinginkan dengan seluruh hasil yang sama mungkin.",
+              "points": [
+                "Permutasi memperhatikan urutan: nPr = n!/(n−r)!.",
+                "Kombinasi tidak memperhatikan urutan: nCr = n!/(r!(n−r)!).",
+                "Peluang = hasil diharapkan/ruang sampel.",
+                "Kejadian bebas dikalikan; pilihan alternatif yang saling lepas dijumlahkan."
+              ],
+              "steps": [
+                "Tentukan apakah urutan menghasilkan susunan berbeda.",
+                "Perhatikan pengambilan dengan atau tanpa pengembalian.",
+                "Hitung komplemen bila kata 'paling sedikit satu' muncul."
+              ],
+              "traps": [
+                "Memakai permutasi untuk memilih anggota tim.",
+                "Menjumlahkan peluang kejadian yang tidak saling lepas."
+              ],
+              "example": "Contoh: memilih 2 dari 6 orang tanpa jabatan ada C(6,2)=15 cara."
+            },
+            {
+              "id": "statistik-dasar",
+              "title": "Statistik Dasar",
+              "summary": "Statistik dasar merangkum data melalui pusat dan sebaran. Rata-rata peka terhadap nilai ekstrem, sedangkan median lebih stabil untuk data yang timpang.",
+              "points": [
+                "Rata-rata = jumlah data/banyak data.",
+                "Median adalah nilai tengah setelah data diurutkan.",
+                "Modus adalah nilai yang paling sering muncul.",
+                "Rentang = nilai terbesar − nilai terkecil."
+              ],
+              "steps": [
+                "Urutkan data sebelum mencari median atau kuartil.",
+                "Gunakan total lama untuk mencari nilai yang hilang dari rata-rata baru.",
+                "Periksa apakah frekuensi harus dikalikan nilai."
+              ],
+              "traps": [
+                "Mengambil nilai tengah sebelum mengurutkan.",
+                "Merata-ratakan rata-rata kelompok tanpa menimbang jumlah anggota."
+              ],
+              "example": "Contoh: data 4, 7, 7, 10 mempunyai rata-rata 7, median 7, dan modus 7."
+            },
+            {
+              "id": "geometri-dasar",
+              "title": "Geometri Dasar",
+              "summary": "Geometri dasar berpusat pada sudut, garis sejajar, segitiga, dan lingkaran. Gambar ulang soal sering memperlihatkan hubungan yang tersembunyi dalam teks.",
+              "points": [
+                "Jumlah sudut segitiga 180°.",
+                "Sudut berpelurus berjumlah 180°; berpenyiku 90°.",
+                "Sudut berseberangan pada garis sejajar sama besar.",
+                "Keliling lingkaran 2πr dan luas πr²."
+              ],
+              "steps": [
+                "Tandai sudut yang sama dan sisi yang sejajar.",
+                "Cari segitiga atau garis lurus yang memuat sudut target.",
+                "Bedakan jari-jari dan diameter."
+              ],
+              "traps": [
+                "Menganggap semua sudut pada potongan garis sama besar.",
+                "Memakai diameter pada rumus yang meminta jari-jari."
+              ],
+              "example": "Contoh: dua sudut segitiga 55° dan 65° membuat sudut ketiga 60°."
+            },
+            {
+              "id": "bangun-datar",
+              "title": "Bangun Datar",
+              "summary": "Soal bangun datar meminta keliling, luas, atau gabungan bentuk. Pisahkan bangun majemuk menjadi persegi, segitiga, trapesium, atau lingkaran yang rumusnya dikenal.",
+              "points": [
+                "Persegi panjang: luas p×l, keliling 2(p+l).",
+                "Segitiga: luas alas×tinggi/2.",
+                "Trapesium: luas jumlah sisi sejajar×tinggi/2.",
+                "Luas gabungan dapat dihitung dengan menambah atau mengurangi bagian."
+              ],
+              "steps": [
+                "Tentukan apakah yang dicari batas luar atau isi permukaan.",
+                "Tarik garis bantu untuk membentuk bangun sederhana.",
+                "Samakan satuan panjang sebelum menghitung luas."
+              ],
+              "traps": [
+                "Menghitung sisi dalam gabungan sebagai keliling luar.",
+                "Memakai sisi miring sebagai tinggi segitiga."
+              ],
+              "example": "Contoh: trapesium bersisi sejajar 8 dan 12 cm serta tinggi 5 cm luasnya (8+12)×5/2=50 cm²."
+            },
+            {
+              "id": "bangun-ruang",
+              "title": "Bangun Ruang",
+              "summary": "Bangun ruang melibatkan volume, luas permukaan, dan kadang diagonal. Satuan volume berbentuk kubik, sedangkan luas permukaan berbentuk persegi.",
+              "points": [
+                "Balok: volume p×l×t.",
+                "Tabung: volume πr²t.",
+                "Kerucut: volume 1/3πr²t.",
+                "Bola: volume 4/3πr³ dan luas permukaan 4πr²."
+              ],
+              "steps": [
+                "Gambar jaring-jaring bila yang ditanya luas permukaan.",
+                "Pisahkan alas, tutup, dan selimut tabung/kerucut.",
+                "Periksa apakah bangun terbuka atau tertutup."
+              ],
+              "traps": [
+                "Menghitung volume saat soal meminta bahan permukaan.",
+                "Lupa faktor 1/3 pada kerucut dan limas."
+              ],
+              "example": "Contoh: tabung berjari-jari 7 cm dan tinggi 10 cm volumenya sekitar 22/7×49×10=1.540 cm³."
+            },
+            {
+              "id": "bilangan-sifatnya",
+              "title": "Bilangan & Sifatnya",
+              "summary": "Sifat bilangan mencakup genap-ganjil, prima, kelipatan, faktor, pangkat, dan sisa pembagian. Pola kecil sering cukup untuk membuktikan sifat umum.",
+              "points": [
+                "Genap ± genap = genap; ganjil ± ganjil = genap.",
+                "Hasil kali ganjil hanya bila semua faktor ganjil.",
+                "Bilangan prima hanya mempunyai faktor 1 dan dirinya; 1 bukan prima.",
+                "Sisa pembagian selalu lebih kecil dari pembagi."
+              ],
+              "steps": [
+                "Uji dengan bilangan kecil yang mewakili kelasnya.",
+                "Faktorkan bilangan sebelum mencari pola pangkat atau sisa.",
+                "Periksa kasus nol dan satu secara terpisah."
+              ],
+              "traps": [
+                "Menganggap semua bilangan ganjil adalah prima.",
+                "Menganggap kuadrat bilangan selalu genap."
+              ],
+              "example": "Contoh: jumlah tiga bilangan ganjil adalah ganjil karena ganjil+ganjil=genap, lalu ditambah ganjil."
+            },
+            {
+              "id": "fpb-kpk",
+              "title": "FPB & KPK",
+              "summary": "FPB dipakai untuk membagi menjadi kelompok sama besar atau ukuran terbesar. KPK dipakai untuk kejadian berulang yang bertemu kembali.",
+              "points": [
+                "FPB mengambil pangkat terkecil dari faktor prima bersama.",
+                "KPK mengambil pangkat terbesar dari semua faktor prima.",
+                "Untuk dua bilangan, FPB × KPK = hasil kali kedua bilangan.",
+                "Kata 'setiap' dan 'bersamaan lagi' biasanya mengarah ke KPK."
+              ],
+              "steps": [
+                "Faktorkan bilangan menjadi prima.",
+                "Tentukan konteks membagi atau menyelaraskan siklus.",
+                "Periksa apakah jawaban harus membagi habis atau menjadi kelipatan."
+              ],
+              "traps": [
+                "Memakai KPK untuk potongan terbesar.",
+                "Berhenti pada kelipatan bersama yang belum terkecil."
+              ],
+              "example": "Contoh: FPB 18 dan 24 adalah 6; KPK-nya 72."
+            },
+            {
+              "id": "deret-angka",
+              "title": "Deret Angka",
+              "summary": "Deret angka dapat berpola selisih, rasio, kuadrat, selang-seling, atau gabungan operasi. Jangan terpaku pada pola pertama bila suku berikutnya tidak mendukung.",
+              "points": [
+                "Periksa selisih pertama dan selisih kedua.",
+                "Pisahkan posisi ganjil dan genap bila pola melompat.",
+                "Kuadrat dan kubik sering disamarkan dengan tambah/kurang kecil.",
+                "Pola kali lalu tambah/kurang umum pada deret campuran."
+              ],
+              "steps": [
+                "Tulis selisih dan rasio di bawah deret.",
+                "Uji pola pada semua suku yang diketahui.",
+                "Pilih pola paling sederhana yang konsisten."
+              ],
+              "traps": [
+                "Memaksakan pola rumit padahal selisihnya teratur.",
+                "Mengabaikan perubahan tanda."
+              ],
+              "example": "Contoh: 2, 5, 11, 23, ... polanya ×2+1, sehingga berikutnya 47."
+            }
+          ]
+        },
+        {
+          "name": "Figural",
+          "topics": [
+            {
+              "id": "serial-gambar",
+              "title": "Serial Gambar",
+              "summary": "Serial gambar menunjukkan perubahan bertahap. Setiap elemen dapat bergerak, berputar, bertambah, hilang, atau berganti arsiran dengan ritme sendiri.",
+              "points": [
+                "Lacak satu elemen dari gambar ke gambar sebelum melihat keseluruhan.",
+                "Gerakan dapat searah jarum jam, berlawanan, atau melompat posisi.",
+                "Perubahan dapat terjadi setiap langkah atau setiap dua langkah."
+              ],
+              "steps": [
+                "Nomori posisi elemen pada tiap gambar.",
+                "Tentukan aturan gerak dan aturan bentuk secara terpisah.",
+                "Prediksi gambar berikutnya lalu cocokkan opsi."
+              ],
+              "traps": [
+                "Menganggap semua elemen bergerak dengan aturan yang sama.",
+                "Melewatkan elemen yang muncul-hilang bergantian."
+              ],
+              "example": "Contoh: titik bergerak 90° searah jarum jam tiap langkah; posisi berikutnya ditentukan dari posisi terakhir, bukan dari awal."
+            },
+            {
+              "id": "analogi-gambar",
+              "title": "Analogi Gambar",
+              "summary": "Analogi gambar meminta hubungan visual yang sama antara pasangan pertama dan kedua. Perubahan dapat berupa rotasi, pencerminan, jumlah elemen, arsiran, ukuran, atau posisi.",
+              "points": [
+                "Catat perubahan bentuk luar dan elemen dalam secara terpisah.",
+                "Arah putaran dan besar sudut harus konsisten.",
+                "Penambahan/pengurangan elemen sering mengikuti jumlah tertentu."
+              ],
+              "steps": [
+                "Bandingkan pasangan contoh elemen demi elemen.",
+                "Terapkan daftar perubahan yang sama ke gambar target.",
+                "Eliminasi opsi yang hanya mirip secara umum."
+              ],
+              "traps": [
+                "Memilih gambar yang sama persis padahal contoh menunjukkan transformasi.",
+                "Fokus pada bentuk besar dan melewatkan titik/garis kecil."
+              ],
+              "example": "Contoh: jika lingkaran berubah menjadi segitiga dan titik berpindah ke atas, terapkan dua perubahan itu sekaligus."
+            },
+            {
+              "id": "penalaran-matriks",
+              "title": "Penalaran Matriks",
+              "summary": "Penalaran matriks membaca pola pada baris dan kolom gambar sekaligus. Setiap sel dipengaruhi aturan bentuk, jumlah, posisi, arsiran, atau gabungan elemen dari sel lain.",
+              "points": [
+                "Uji aturan secara horizontal dan vertikal; salah satu arah dapat menjadi kunci.",
+                "Operasi umum meliputi penambahan, pengurangan, irisan, dan pembalikan arsiran.",
+                "Lacak elemen kecil secara terpisah dari bentuk luar."
+              ],
+              "steps": [
+                "Bandingkan dua sel pertama pada satu baris untuk menemukan operasi.",
+                "Uji operasi yang sama pada baris atau kolom berikutnya.",
+                "Prediksi sel kosong, lalu eliminasi opsi yang melanggar satu elemen saja."
+              ],
+              "traps": [
+                "Hanya membaca baris dan mengabaikan kolom.",
+                "Memilih gambar yang mirip keseluruhan tetapi salah pada satu titik atau garis.",
+                "Menganggap posisi elemen tetap padahal aturan memindahkannya."
+              ],
+              "example": "Contoh: bila sel ketiga berisi elemen yang muncul tepat satu kali pada dua sel pertama, terapkan aturan beda-simetris itu pada baris berikutnya."
+            },
+            {
+              "id": "teknik-transformasi-gambar",
+              "title": "Teknik Transformasi Gambar",
+              "summary": "Pencerminan membalik orientasi seperti cermin, sedangkan rotasi memutar gambar tanpa membaliknya. Perbedaan ini penting pada bentuk asimetris dan huruf.",
+              "points": [
+                "Cermin vertikal menukar kiri-kanan; cermin horizontal menukar atas-bawah.",
+                "Rotasi 180° menukar atas-bawah sekaligus kiri-kanan.",
+                "Urutan elemen searah jarum jam berbalik pada pencerminan, tetapi tetap pada rotasi."
+              ],
+              "steps": [
+                "Tandai satu sudut atau elemen penanda.",
+                "Tentukan sumbu cermin atau pusat dan arah rotasi.",
+                "Bandingkan orientasi penanda pada opsi."
+              ],
+              "traps": [
+                "Menganggap hasil cermin sama dengan rotasi 180°.",
+                "Memutar gambar tetapi juga membalik arsiran tanpa alasan."
+              ],
+              "example": "Contoh: panah ke kanan atas dicerminkan vertikal menjadi ke kiri atas; dirotasi 180° menjadi ke kiri bawah."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TWK",
+      "label": "TWK",
+      "groups": [
+        {
+          "name": "Nasionalisme",
+          "topics": [
+            {
+              "id": "definisi-nasionalisme",
+              "title": "Definisi Nasionalisme",
+              "summary": "Nasionalisme adalah kesadaran dan semangat kebangsaan untuk menjaga persatuan, kedaulatan, serta kepentingan bangsa. Dalam konteks Indonesia, semangat itu diarahkan untuk merawat kebinekaan, bukan menyeragamkan identitas warga.",
+              "points": [
+                "Unsur pokoknya rasa memiliki, solidaritas, dan tanggung jawab terhadap bangsa.",
+                "Nasionalisme berbeda dari chauvinisme yang merendahkan bangsa lain.",
+                "Kesetiaan pada bangsa berjalan bersama penghormatan pada hukum dan kemanusiaan."
+              ],
+              "steps": [
+                "Kenali apakah tindakan memperkuat persatuan dan kepentingan bersama.",
+                "Singkirkan pilihan yang mengutamakan kelompok sendiri dengan merugikan warga lain.",
+                "Pilih tindakan nyata, bukan sekadar slogan."
+              ],
+              "traps": [
+                "Menganggap nasionalisme berarti menolak semua pengaruh luar.",
+                "Menyamakan kritik yang bertanggung jawab dengan sikap tidak cinta negara."
+              ],
+              "example": "Contoh: memakai produk dalam negeri sambil tetap menghargai budaya daerah lain mencerminkan kebanggaan yang inklusif."
+            },
+            {
+              "id": "teori-nasionalisme",
+              "title": "Teori Nasionalisme",
+              "summary": "Teori nasionalisme menjelaskan bagaimana bangsa terbentuk dan dipertahankan. Ada pendekatan yang menekankan kesamaan asal-usul/budaya, dan ada yang menekankan kehendak bersama untuk hidup dalam satu komunitas politik.",
+              "points": [
+                "Pendekatan primordial melihat ikatan etnis, bahasa, agama, atau sejarah bersama.",
+                "Pendekatan modernis melihat bangsa dibentuk melalui negara, pendidikan, komunikasi, dan pengalaman politik.",
+                "Gagasan kehendak bersama menekankan persetujuan untuk hidup bersama."
+              ],
+              "steps": [
+                "Cari kata kunci pada soal: asal-usul, budaya, kehendak, atau institusi.",
+                "Hubungkan kata kunci dengan pendekatan yang sesuai.",
+                "Bedakan teori pembentukan bangsa dari bentuk perwujudannya."
+              ],
+              "traps": [
+                "Menghafal nama tokoh tanpa memahami gagasan pokoknya.",
+                "Menganggap satu teori meniadakan seluruh faktor lain."
+              ],
+              "example": "Contoh: penekanan pada tekad bersama untuk menjadi satu bangsa menunjukkan pendekatan kehendak bersama."
+            },
+            {
+              "id": "perwujudan-nasionalisme",
+              "title": "Perwujudan Nasionalisme",
+              "summary": "Perwujudan nasionalisme tampak dalam tindakan yang menjaga persatuan, menaati hukum, berkontribusi pada masyarakat, dan menghormati perbedaan. Bentuknya dapat sederhana tetapi berdampak bagi kepentingan bersama.",
+              "points": [
+                "Menjaga bahasa persatuan tanpa merendahkan bahasa daerah.",
+                "Berpartisipasi dalam kegiatan masyarakat dan proses demokrasi.",
+                "Melindungi fasilitas publik serta menaati aturan.",
+                "Mengutamakan musyawarah saat menghadapi perbedaan."
+              ],
+              "steps": [
+                "Nilai dampak tindakan bagi persatuan dan ketertiban.",
+                "Pilih perilaku yang inklusif dan sesuai hukum.",
+                "Utamakan kontribusi nyata dibanding pernyataan simbolik."
+              ],
+              "traps": [
+                "Memilih tindakan keras yang mengatasnamakan bangsa.",
+                "Menganggap kepentingan daerah selalu bertentangan dengan kepentingan nasional."
+              ],
+              "example": "Contoh: membantu warga dari latar berbeda saat bencana menunjukkan solidaritas kebangsaan dalam tindakan."
+            }
+          ]
+        },
+        {
+          "name": "Integritas",
+          "topics": [
+            {
+              "id": "definisi-integritas",
+              "title": "Definisi Integritas",
+              "summary": "Integritas adalah keselarasan antara nilai, ucapan, dan tindakan, termasuk ketika tidak ada yang mengawasi. Bagi aparatur negara, integritas juga berarti menolak penyalahgunaan wewenang dan mendahulukan kepentingan publik.",
+              "points": [
+                "Jujur dalam data, laporan, dan penggunaan sumber daya.",
+                "Konsisten pada aturan meskipun ada tekanan atau keuntungan pribadi.",
+                "Berani menolak gratifikasi dan konflik kepentingan."
+              ],
+              "steps": [
+                "Identifikasi apakah pilihan menjaga kejujuran dan aturan.",
+                "Singkirkan pembenaran seperti 'semua orang melakukannya'.",
+                "Pilih tindakan yang dapat dipertanggungjawabkan secara terbuka."
+              ],
+              "traps": [
+                "Menganggap hasil baik membenarkan cara yang melanggar aturan.",
+                "Menyamakan loyalitas pribadi dengan integritas."
+              ],
+              "example": "Contoh: melaporkan kelebihan uang perjalanan dinas dan mengembalikannya menunjukkan integritas."
+            },
+            {
+              "id": "pengamalan-integritas",
+              "title": "Pengamalan Integritas",
+              "summary": "Pengamalan integritas terlihat saat seseorang tetap transparan, adil, dan bertanggung jawab dalam situasi yang memberi peluang untuk menyimpang. Tindakan kecil yang konsisten membentuk kepercayaan publik.",
+              "points": [
+                "Mencatat transaksi dan keputusan secara terbuka.",
+                "Menolak hadiah yang berkaitan dengan jabatan.",
+                "Melaporkan pelanggaran melalui saluran yang benar.",
+                "Tidak memakai fasilitas kantor untuk kepentingan pribadi."
+              ],
+              "steps": [
+                "Cari konflik antara keuntungan pribadi dan tugas.",
+                "Pilih langkah yang mencegah atau menghentikan penyimpangan.",
+                "Utamakan pelaporan dan dokumentasi yang aman."
+              ],
+              "traps": [
+                "Diam karena pelaku adalah atasan atau teman dekat.",
+                "Mengembalikan hadiah diam-diam tanpa mencatat kejadian bila prosedur mengharuskan laporan."
+              ],
+              "example": "Contoh: petugas menolak amplop dari pemohon dan tetap memproses layanan sesuai antrean."
+            }
+          ]
+        },
+        {
+          "name": "Bela Negara",
+          "topics": [
+            {
+              "id": "bela-negara",
+              "title": "Bela Negara",
+              "summary": "Bela negara adalah tekad, sikap, dan tindakan warga untuk menjaga kedaulatan, keutuhan wilayah, dan keselamatan bangsa. Bentuknya tidak terbatas pada tugas militer; profesi dan peran sosial yang bertanggung jawab juga termasuk.",
+              "points": [
+                "Dasarnya cinta tanah air, kesadaran berbangsa, dan keyakinan pada Pancasila.",
+                "Warga dapat berperan melalui pendidikan, kesehatan, teknologi, lingkungan, dan ketertiban.",
+                "Pertahanan negara melibatkan komponen utama, cadangan, dan pendukung."
+              ],
+              "steps": [
+                "Tentukan apakah tindakan melindungi bangsa atau hanya kepentingan kelompok.",
+                "Kenali bentuk peran sesuai profesi dan kemampuan.",
+                "Singkirkan tindakan anarkis yang merusak ketertiban."
+              ],
+              "traps": [
+                "Menganggap bela negara hanya berarti menjadi prajurit.",
+                "Mengatasnamakan bela negara untuk menyebar kebencian."
+              ],
+              "example": "Contoh: menjaga keamanan data instansi dan menangkal hoaks yang memecah persatuan adalah peran bela negara masa kini."
+            }
+          ]
+        },
+        {
+          "name": "Empat Konsensus Dasar",
+          "topics": [
+            {
+              "id": "sejarah-lahirnya-pancasila",
+              "title": "Sejarah Lahirnya Pancasila",
+              "summary": "Pancasila dirumuskan dalam sidang BPUPKI pada 1945, dibahas melalui panitia kecil, lalu disahkan sebagai dasar negara pada 18 Agustus 1945. Rumusan finalnya tercantum dalam Pembukaan UUD 1945.",
+              "points": [
+                "Pidato 1 Juni 1945 memuat usulan dasar negara.",
+                "Piagam Jakarta lahir 22 Juni 1945.",
+                "PPKI mengesahkan UUD 1945 pada 18 Agustus 1945.",
+                "Perubahan frasa sila pertama menjaga persatuan bangsa yang majemuk."
+              ],
+              "steps": [
+                "Urutkan BPUPKI, Piagam Jakarta, proklamasi, lalu pengesahan UUD.",
+                "Bedakan usulan perorangan dan rumusan yang disahkan.",
+                "Hubungkan perubahan rumusan dengan semangat persatuan."
+              ],
+              "traps": [
+                "Menganggap rumusan 1 Juni langsung menjadi rumusan final.",
+                "Menukar peran BPUPKI dan PPKI."
+              ],
+              "example": "Contoh: tanggal 18 Agustus penting karena Pancasila dan UUD 1945 disahkan secara resmi."
+            },
+            {
+              "id": "sila-sila-pancasila",
+              "title": "Sila-sila Pancasila",
+              "summary": "Lima sila Pancasila membentuk satu kesatuan: Ketuhanan, kemanusiaan, persatuan, kerakyatan melalui musyawarah, dan keadilan sosial. Sila-sila itu saling menjiwai, bukan berdiri sendiri-sendiri.",
+              "points": [
+                "Sila pertama: Ketuhanan Yang Maha Esa.",
+                "Sila kedua: Kemanusiaan yang adil dan beradab.",
+                "Sila ketiga: Persatuan Indonesia.",
+                "Sila keempat: Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan.",
+                "Sila kelima: Keadilan sosial bagi seluruh rakyat Indonesia."
+              ],
+              "steps": [
+                "Tentukan nilai utama dalam peristiwa soal.",
+                "Cocokkan nilai itu dengan sila yang paling langsung.",
+                "Periksa apakah pilihan melanggar sila lain."
+              ],
+              "traps": [
+                "Memilih sila hanya karena ada kata yang mirip.",
+                "Mengutamakan satu sila untuk membenarkan pelanggaran sila lain."
+              ],
+              "example": "Contoh: membantu korban bencana tanpa membedakan latar belakang terutama mencerminkan kemanusiaan dan keadilan sosial."
+            },
+            {
+              "id": "fungsi-pancasila",
+              "title": "Fungsi Pancasila",
+              "summary": "Pancasila berfungsi sebagai dasar negara, pandangan hidup, ideologi, dan sumber nilai bagi hukum serta kebijakan. Karena itu, peraturan dan tindakan penyelenggara negara tidak boleh bertentangan dengan nilai-nilainya.",
+              "points": [
+                "Dasar negara: fondasi penyelenggaraan negara.",
+                "Pandangan hidup: pedoman perilaku masyarakat.",
+                "Sumber dari segala sumber hukum negara.",
+                "Pemersatu bangsa yang beragam."
+              ],
+              "steps": [
+                "Kenali konteks soal: hukum, perilaku, atau persatuan.",
+                "Pilih fungsi yang paling tepat dengan konteks tersebut.",
+                "Singkirkan fungsi yang dibuat-buat atau terlalu sempit."
+              ],
+              "traps": [
+                "Menganggap Pancasila hanya simbol upacara.",
+                "Menyebut Pancasila sebagai peraturan teknis yang mengatur semua detail."
+              ],
+              "example": "Contoh: kebijakan yang diskriminatif bertentangan dengan Pancasila sebagai dasar dan sumber nilai hukum."
+            },
+            {
+              "id": "pembukaan-uud-1945-amandemen",
+              "title": "Pembukaan UUD 1945 & Amandemen",
+              "summary": "Pembukaan UUD 1945 memuat cita-cita kemerdekaan, tujuan negara, kedaulatan rakyat, dan dasar Pancasila. Amandemen mengubah batang tubuh dan penjelasan dalam empat tahap pada 1999–2002, sedangkan Pembukaan tidak diubah.",
+              "points": [
+                "Alinea pertama menolak penjajahan.",
+                "Alinea kedua menggambarkan perjuangan dan kemerdekaan.",
+                "Alinea ketiga menyatakan kemerdekaan atas berkat rahmat Tuhan dan keinginan luhur bangsa.",
+                "Alinea keempat memuat tujuan negara dan Pancasila."
+              ],
+              "steps": [
+                "Tentukan alinea dari gagasan pokoknya.",
+                "Bedakan perubahan batang tubuh dari Pembukaan.",
+                "Ingat amandemen memperkuat demokrasi dan hak asasi."
+              ],
+              "traps": [
+                "Menganggap Pembukaan ikut diamandemen.",
+                "Menukar tujuan negara dengan bunyi pasal tertentu."
+              ],
+              "example": "Contoh: frasa mencerdaskan kehidupan bangsa terdapat pada alinea keempat Pembukaan."
+            },
+            {
+              "id": "makna-uud-1945",
+              "title": "Makna UUD 1945",
+              "summary": "UUD 1945 adalah hukum dasar tertulis yang mengatur bentuk negara, kedaulatan, lembaga negara, hak warga, dan penyelenggaraan pemerintahan. Semua peraturan di bawahnya harus selaras dengan konstitusi.",
+              "points": [
+                "Indonesia adalah negara kesatuan berbentuk republik.",
+                "Kedaulatan berada di tangan rakyat dan dilaksanakan menurut UUD.",
+                "Negara Indonesia adalah negara hukum.",
+                "Presiden memegang kekuasaan pemerintahan menurut UUD."
+              ],
+              "steps": [
+                "Cari pasal atau prinsip yang menjadi dasar peristiwa.",
+                "Pilih jawaban yang menempatkan UUD di atas peraturan lain.",
+                "Bedakan norma konstitusi dari kebijakan pemerintah."
+              ],
+              "traps": [
+                "Menganggap peraturan menteri dapat mengalahkan UUD.",
+                "Menyamakan konstitusi dengan undang-undang biasa."
+              ],
+              "example": "Contoh: undang-undang yang bertentangan dengan UUD dapat diuji di Mahkamah Konstitusi."
+            },
+            {
+              "id": "pokok-pikiran-pembukaan",
+              "title": "Pokok Pikiran Pembukaan",
+              "summary": "Pokok pikiran Pembukaan menggambarkan negara persatuan, keadilan sosial, kedaulatan rakyat, dan Ketuhanan dengan kemanusiaan yang adil dan beradab. Pokok pikiran ini menjadi jiwa bagi pasal-pasal UUD 1945.",
+              "points": [
+                "Persatuan: negara melindungi segenap bangsa dan seluruh tumpah darah.",
+                "Keadilan sosial: kesejahteraan dan perlakuan adil bagi rakyat.",
+                "Kedaulatan rakyat: pemerintahan berdasarkan permusyawaratan/perwakilan.",
+                "Ketuhanan dan kemanusiaan menjadi landasan moral negara."
+              ],
+              "steps": [
+                "Tangkap gagasan besar, bukan hafalan kalimat.",
+                "Hubungkan gagasan dengan alinea dan sila terkait.",
+                "Singkirkan pilihan yang hanya menyebut lembaga negara."
+              ],
+              "traps": [
+                "Menghafal urutan tanpa memahami isi.",
+                "Menganggap pokok pikiran sama dengan daftar pasal."
+              ],
+              "example": "Contoh: perlindungan terhadap seluruh warga tanpa kecuali mencerminkan pokok pikiran persatuan."
+            },
+            {
+              "id": "pasal-pasal-penting-uud-1945",
+              "title": "Pasal-pasal Penting UUD 1945",
+              "summary": "Pasal penting UUD 1945 mengatur kedaulatan, hak warga, agama, pertahanan, pendidikan, perekonomian, kesejahteraan, dan perubahan konstitusi. Mengaitkan tema dengan nomor pasal membantu menjawab soal faktual.",
+              "points": [
+                "Pasal 1: bentuk negara, kedaulatan rakyat, negara hukum.",
+                "Pasal 27–28: kedudukan warga dan hak asasi.",
+                "Pasal 29: agama dan kepercayaan.",
+                "Pasal 30: pertahanan dan keamanan.",
+                "Pasal 31: pendidikan.",
+                "Pasal 33–34: perekonomian dan kesejahteraan sosial.",
+                "Pasal 37: perubahan UUD."
+              ],
+              "steps": [
+                "Kelompokkan pasal menurut tema.",
+                "Perhatikan kata 'berhak', 'wajib', dan 'diatur dengan undang-undang'.",
+                "Bedakan hak warga dari kewenangan lembaga."
+              ],
+              "traps": [
+                "Menukar Pasal 30 pertahanan dengan Pasal 31 pendidikan.",
+                "Menganggap semua hak dapat dibatasi tanpa dasar undang-undang."
+              ],
+              "example": "Contoh: hak memperoleh pendidikan terutama berkaitan dengan Pasal 31."
+            },
+            {
+              "id": "hak-kewajiban-warga-negara",
+              "title": "Hak & Kewajiban Warga Negara",
+              "summary": "Hak warga negara dilindungi konstitusi, sedangkan kewajiban menjaga ketertiban, hukum, pertahanan, dan kehidupan bersama. Hak seseorang berhenti ketika penggunaannya melanggar hak orang lain.",
+              "points": [
+                "Hak: hidup, beragama, berpendapat, memperoleh pendidikan dan pekerjaan yang layak.",
+                "Kewajiban: menaati hukum, membela negara, menghormati hak orang lain.",
+                "Pembatasan hak harus berdasarkan undang-undang dan tujuan yang sah.",
+                "Kesamaan kedudukan di hadapan hukum dijamin Pasal 27 ayat (1)."
+              ],
+              "steps": [
+                "Tentukan apakah soal menanyakan hak, kewajiban, atau batasnya.",
+                "Pilih tindakan yang menyeimbangkan kebebasan dan tanggung jawab.",
+                "Singkirkan pilihan yang mengorbankan hak kelompok lain."
+              ],
+              "traps": [
+                "Menganggap kebebasan berpendapat berarti bebas menyebar fitnah.",
+                "Menganggap kewajiban hanya milik aparatur negara."
+              ],
+              "example": "Contoh: menyampaikan kritik secara tertib adalah hak; merusak fasilitas umum bukan bagian dari hak itu."
+            },
+            {
+              "id": "empat-konsensus-wawasan-wilayah",
+              "title": "Empat Konsensus & Wawasan Wilayah",
+              "summary": "Empat konsensus dasar kehidupan berbangsa adalah Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika. Wawasan wilayah menegaskan kesatuan darat, laut, dan udara sebagai satu kesatuan politik, ekonomi, sosial budaya, dan pertahanan keamanan.",
+              "points": [
+                "Pancasila adalah dasar dan ideologi negara.",
+                "UUD 1945 adalah konstitusi.",
+                "NKRI adalah bentuk negara kesatuan.",
+                "Bhinneka Tunggal Ika adalah semboyan persatuan dalam keberagaman.",
+                "Wawasan Nusantara memandang wilayah dan bangsa sebagai satu kesatuan."
+              ],
+              "steps": [
+                "Pasangkan istilah dengan kedudukannya.",
+                "Bedakan dasar negara, konstitusi, bentuk negara, dan semboyan.",
+                "Hubungkan wilayah laut dan udara dengan kesatuan negara."
+              ],
+              "traps": [
+                "Menyebut Bhinneka Tunggal Ika sebagai dasar negara.",
+                "Menganggap daerah otonom adalah negara bagian."
+              ],
+              "example": "Contoh: Pancasila menjawab dasar nilai, sedangkan NKRI menjawab bentuk negara."
+            },
+            {
+              "id": "nkri-bhinneka-tunggal-ika",
+              "title": "NKRI & Bhinneka Tunggal Ika",
+              "summary": "NKRI adalah negara kesatuan berbentuk republik dengan pemerintahan pusat dan daerah dalam satu kedaulatan. Bhinneka Tunggal Ika berarti berbeda-beda tetapi tetap satu, sehingga keberagaman dipandang sebagai kekayaan yang harus dirawat.",
+              "points": [
+                "Otonomi daerah tidak mengubah Indonesia menjadi negara federal.",
+                "Persatuan tidak menuntut keseragaman budaya.",
+                "Semboyan Bhinneka Tunggal Ika tercantum pada lambang negara.",
+                "Perbedaan suku, agama, ras, dan golongan tidak boleh menjadi dasar diskriminasi."
+              ],
+              "steps": [
+                "Nilai apakah tindakan menjaga kesatuan sekaligus menghormati perbedaan.",
+                "Singkirkan pilihan yang memaksakan penyeragaman.",
+                "Bedakan otonomi dari kedaulatan terpisah."
+              ],
+              "traps": [
+                "Menganggap persatuan berarti semua daerah harus sama.",
+                "Menganggap otonomi memberi hak memisahkan diri."
+              ],
+              "example": "Contoh: festival budaya daerah yang terbuka bagi semua warga memperkuat persatuan melalui keberagaman."
+            },
+            {
+              "id": "wawasan-ketahanan-nasional",
+              "title": "Wawasan & Ketahanan Nasional",
+              "summary": "Wawasan Nusantara adalah cara pandang bangsa tentang diri dan lingkungannya sebagai satu kesatuan. Ketahanan nasional adalah kemampuan bangsa menghadapi ancaman serta menjaga kelangsungan hidup dan cita-cita nasional.",
+              "points": [
+                "Ketahanan mencakup aspek ideologi, politik, ekonomi, sosial budaya, dan pertahanan keamanan.",
+                "Ketahanan pribadi dan keluarga menopang ketahanan masyarakat dan bangsa.",
+                "Ancaman dapat datang dari dalam maupun luar negeri."
+              ],
+              "steps": [
+                "Tentukan aspek yang sedang diganggu dalam soal.",
+                "Pilih respons yang memperkuat daya tahan tanpa melanggar hukum.",
+                "Hubungkan persatuan wilayah dengan ketahanan."
+              ],
+              "traps": [
+                "Menganggap ketahanan nasional hanya urusan militer.",
+                "Menganggap ancaman selalu berbentuk serangan fisik."
+              ],
+              "example": "Contoh: literasi digital masyarakat memperkuat ketahanan sosial budaya dan politik dari disinformasi."
+            }
+          ]
+        },
+        {
+          "name": "Bahasa Indonesia",
+          "topics": [
+            {
+              "id": "kalimat-efektif-eyd",
+              "title": "Kalimat Efektif & EYD",
+              "summary": "Kalimat efektif menyampaikan gagasan secara jelas, hemat, logis, dan sesuai kaidah. EYD mengatur ejaan, tanda baca, huruf kapital, dan penulisan kata agar maksud tidak ambigu.",
+              "points": [
+                "Subjek dan predikat harus jelas.",
+                "Hindari kata mubazir dan pengulangan makna.",
+                "Kesejajaran bentuk penting dalam perincian.",
+                "Kata depan di, ke, dari ditulis terpisah; awalan di- ditulis serangkai."
+              ],
+              "steps": [
+                "Cari kalimat yang paling ringkas tanpa menghilangkan makna.",
+                "Periksa subjek, predikat, dan hubungan antarkata.",
+                "Uji tanda baca dan huruf kapital pada nama resmi."
+              ],
+              "traps": [
+                "Memilih kalimat panjang karena terasa formal.",
+                "Menulis 'di lakukan' untuk kata kerja pasif."
+              ],
+              "example": "Contoh: 'Rapat dimulai pukul 09.00' lebih efektif daripada 'Rapat itu dimulai pada pukul jam 09.00'."
+            },
+            {
+              "id": "paragraf-gagasan-utama",
+              "title": "Paragraf & Gagasan Utama",
+              "summary": "Gagasan utama adalah inti yang mengikat seluruh kalimat dalam paragraf. Kalimat penjelas memberi contoh, sebab, rincian, atau akibat yang mendukung inti tersebut.",
+              "points": [
+                "Gagasan utama dapat berada di awal, akhir, awal-akhir, atau tersirat.",
+                "Kalimat topik bersifat umum; kalimat penjelas lebih khusus.",
+                "Kata penghubung membantu melihat hubungan sebab, pertentangan, dan simpulan."
+              ],
+              "steps": [
+                "Baca seluruh paragraf sebelum memilih.",
+                "Tanyakan apa yang paling banyak dibahas.",
+                "Buang pilihan yang hanya mengambil satu contoh."
+              ],
+              "traps": [
+                "Memilih kalimat pertama secara otomatis.",
+                "Mengambil detail menarik sebagai gagasan utama."
+              ],
+              "example": "Contoh: jika semua kalimat membahas manfaat membaca, gagasan utamanya bukan satu judul buku yang disebut sebagai contoh."
+            }
+          ]
+        },
+        {
+          "name": "Materi Pendukung",
+          "topics": [
+            {
+              "id": "membedakan-konsensus",
+              "title": "Membedakan Konsensus",
+              "summary": "Membedakan konsensus berarti menempatkan Pancasila, UUD 1945, NKRI, dan Bhinneka Tunggal Ika pada fungsi masing-masing. Kesalahan umum adalah menukar dasar negara, konstitusi, bentuk negara, dan semboyan.",
+              "points": [
+                "Pancasila: dasar negara dan ideologi.",
+                "UUD 1945: hukum dasar tertulis.",
+                "NKRI: bentuk negara kesatuan republik.",
+                "Bhinneka Tunggal Ika: semboyan persatuan dalam keberagaman."
+              ],
+              "steps": [
+                "Tanyakan 'ini menjawab apa' untuk setiap istilah.",
+                "Cocokkan fungsi, bukan bunyi istilahnya.",
+                "Periksa pilihan yang mencampur dua kedudukan."
+              ],
+              "traps": [
+                "Menyebut UUD 1945 sebagai ideologi.",
+                "Menyebut NKRI sebagai semboyan."
+              ],
+              "example": "Contoh: jika ditanya bentuk negara, jawabannya NKRI; jika ditanya dasar negara, jawabannya Pancasila."
+            },
+            {
+              "id": "pancasila-sebagai-dasar-negara",
+              "title": "Pancasila sebagai Dasar Negara",
+              "summary": "Sebagai dasar negara, Pancasila menjadi fondasi bagi susunan negara, hukum, dan kebijakan publik. Nilai-nilainya harus diterjemahkan ke dalam aturan serta tindakan penyelenggara negara.",
+              "points": [
+                "Peraturan tidak boleh bertentangan dengan Pancasila.",
+                "Kebijakan publik harus menghormati kemanusiaan, persatuan, musyawarah, dan keadilan.",
+                "Pancasila juga menjadi sumber dari segala sumber hukum negara."
+              ],
+              "steps": [
+                "Hubungkan kebijakan dalam soal dengan nilai sila.",
+                "Pilih tindakan negara yang adil dan tidak diskriminatif.",
+                "Singkirkan kebijakan yang hanya menguntungkan kelompok tertentu."
+              ],
+              "traps": [
+                "Menganggap Pancasila cukup dihafalkan dalam upacara.",
+                "Memakai satu sila untuk membenarkan kebijakan yang melanggar sila lain."
+              ],
+              "example": "Contoh: layanan publik yang setara bagi semua warga mencerminkan Pancasila sebagai dasar penyelenggaraan negara."
+            },
+            {
+              "id": "hak-presiden-lembaga",
+              "title": "Hak Presiden & Lembaga",
+              "summary": "Presiden memegang kekuasaan pemerintahan, mengangkat menteri, mengajukan rancangan undang-undang, menetapkan peraturan pemerintah, serta menjadi panglima tertinggi TNI dan Polri sesuai konstitusi. Kewenangan itu dibatasi UUD dan undang-undang.",
+              "points": [
+                "Presiden dan Wakil Presiden dipilih langsung oleh rakyat.",
+                "Menteri diangkat dan diberhentikan oleh Presiden.",
+                "Presiden dapat memberi grasi dan rehabilitasi dengan memperhatikan pertimbangan Mahkamah Agung.",
+                "Amnesti dan abolisi memerlukan pertimbangan DPR.",
+                "Presiden tidak dapat membubarkan DPR."
+              ],
+              "steps": [
+                "Bedakan kewenangan eksekutif, legislatif, dan yudikatif.",
+                "Perhatikan lembaga yang memberi pertimbangan atau persetujuan.",
+                "Cari batas konstitusional dalam pilihan jawaban."
+              ],
+              "traps": [
+                "Menganggap Presiden dapat membuat undang-undang sendiri.",
+                "Menukar grasi, amnesti, abolisi, dan rehabilitasi."
+              ],
+              "example": "Contoh: pengangkatan menteri adalah kewenangan Presiden, sedangkan pembentukan undang-undang melibatkan DPR."
+            },
+            {
+              "id": "lembaga-negara",
+              "title": "Lembaga Negara",
+              "summary": "Lembaga negara menjalankan fungsi yang dibagi menurut UUD 1945 agar kekuasaan tidak terpusat. MPR, DPR, DPD, Presiden, MA, MK, KY, dan BPK mempunyai kedudukan serta tugas yang berbeda.",
+              "points": [
+                "DPR membentuk undang-undang bersama Presiden dan mengawasi pemerintahan.",
+                "DPD mewakili daerah dalam bidang tertentu.",
+                "MA memuncak peradilan umum dan peradilan di bawahnya.",
+                "MK menguji undang-undang terhadap UUD dan memutus sengketa kewenangan tertentu.",
+                "BPK memeriksa pengelolaan dan tanggung jawab keuangan negara."
+              ],
+              "steps": [
+                "Tentukan fungsi: legislasi, eksekutif, yudisial, pengawasan, atau audit.",
+                "Pasangkan fungsi dengan lembaga yang berwenang.",
+                "Bedakan MA dan MK dari objek perkara."
+              ],
+              "traps": [
+                "Menganggap DPD mempunyai kewenangan legislasi yang sama penuh dengan DPR.",
+                "Menganggap KY mengadili perkara pidana."
+              ],
+              "example": "Contoh: pengujian undang-undang terhadap UUD adalah kewenangan Mahkamah Konstitusi."
+            },
+            {
+              "id": "hierarki-peraturan",
+              "title": "Hierarki Peraturan",
+              "summary": "Hierarki peraturan menunjukkan urutan kekuatan hukum. Peraturan yang lebih rendah tidak boleh bertentangan dengan peraturan yang lebih tinggi.",
+              "points": [
+                "UUD 1945 berada di puncak.",
+                "Berikutnya Ketetapan MPR, UU/Perppu, Peraturan Pemerintah, Peraturan Presiden.",
+                "Di daerah terdapat Peraturan Daerah provinsi dan kabupaten/kota.",
+                "Peraturan menteri dan lembaga berada di bawah peraturan yang lebih tinggi sesuai kewenangannya."
+              ],
+              "steps": [
+                "Urutkan jenis peraturan dari yang tertinggi.",
+                "Cari pertentangan norma antara dua aturan.",
+                "Terapkan aturan yang lebih tinggi."
+              ],
+              "traps": [
+                "Menganggap peraturan terbaru selalu mengalahkan peraturan yang lebih tinggi.",
+                "Menempatkan Perda di atas undang-undang."
+              ],
+              "example": "Contoh: Perda tidak boleh mengatur hal yang bertentangan dengan undang-undang dan UUD 1945."
+            },
+            {
+              "id": "empat-konsensus-era-digital",
+              "title": "Empat Konsensus di Era Digital",
+              "summary": "Empat konsensus dasar tetap relevan di ruang digital: Pancasila menuntun etika, UUD 1945 melindungi hak dan batas hukum, NKRI menjaga persatuan, dan Bhinneka Tunggal Ika menuntut penghormatan pada perbedaan.",
+              "points": [
+                "Saring informasi sebelum membagikan.",
+                "Hormati privasi dan hak cipta.",
+                "Tolak ujaran kebencian dan provokasi perpecahan.",
+                "Gunakan teknologi untuk layanan, belajar, dan partisipasi publik."
+              ],
+              "steps": [
+                "Nilai dampak unggahan bagi persatuan dan hak orang lain.",
+                "Periksa kebenaran serta konteks informasi.",
+                "Pilih respons digital yang lawful dan beretika."
+              ],
+              "traps": [
+                "Menganggap kebebasan digital berarti bebas dari hukum.",
+                "Menyebarkan data pribadi demi konten."
+              ],
+              "example": "Contoh: memeriksa sumber sebelum meneruskan kabar bencana adalah praktik kewargaan digital yang bertanggung jawab."
+            },
+            {
+              "id": "masa-pergerakan-nasional",
+              "title": "Masa Pergerakan Nasional",
+              "summary": "Pergerakan nasional tumbuh ketika kesadaran kebangsaan berkembang melalui organisasi, pendidikan, pers, dan kongres pemuda. Budi Utomo berdiri pada 1908, Sumpah Pemuda diikrarkan pada 1928, dan perjuangan politik makin terarah menuju kemerdekaan.",
+              "points": [
+                "Budi Utomo menandai kebangkitan organisasi modern.",
+                "Sarekat Islam memperluas mobilisasi massa.",
+                "Sumpah Pemuda menegaskan satu tanah air, satu bangsa, dan bahasa persatuan.",
+                "Organisasi pergerakan memakai pendidikan, pers, dan politik."
+              ],
+              "steps": [
+                "Urutkan peristiwa berdasarkan tahun.",
+                "Bedakan organisasi kedaerahan, keagamaan, dan kebangsaan.",
+                "Hubungkan Sumpah Pemuda dengan persatuan."
+              ],
+              "traps": [
+                "Menganggap kemerdekaan hanya hasil perjuangan bersenjata.",
+                "Menukar tahun Budi Utomo dan Sumpah Pemuda."
+              ],
+              "example": "Contoh: Sumpah Pemuda penting karena identitas kebangsaan melampaui ikatan daerah."
+            },
+            {
+              "id": "proklamasi-awal-kemerdekaan",
+              "title": "Proklamasi & Awal Kemerdekaan",
+              "summary": "Proklamasi 17 Agustus 1945 menyatakan kemerdekaan Indonesia. Sehari sesudahnya PPKI mengesahkan UUD 1945, memilih Presiden dan Wakil Presiden, serta membentuk dasar awal penyelenggaraan negara.",
+              "points": [
+                "Teks proklamasi disusun di rumah Laksamana Maeda.",
+                "Soekarno dan Mohammad Hatta menandatangani atas nama bangsa Indonesia.",
+                "PPKI bersidang 18 Agustus 1945.",
+                "KNIP dan kementerian dibentuk untuk menjalankan pemerintahan awal."
+              ],
+              "steps": [
+                "Bedakan peristiwa 17 dan 18 Agustus.",
+                "Kenali peran Soekarno, Hatta, BPUPKI, dan PPKI.",
+                "Hubungkan proklamasi dengan lahirnya negara berdaulat."
+              ],
+              "traps": [
+                "Menganggap UUD 1945 disahkan sebelum proklamasi.",
+                "Menyebut BPUPKI sebagai lembaga yang mengesahkan UUD."
+              ],
+              "example": "Contoh: 17 Agustus adalah pernyataan kemerdekaan; 18 Agustus adalah pengesahan konstitusi."
+            },
+            {
+              "id": "mempertahankan-kemerdekaan",
+              "title": "Mempertahankan Kemerdekaan",
+              "summary": "Setelah proklamasi, Indonesia menghadapi upaya Belanda untuk kembali berkuasa. Perjuangan dilakukan melalui pertempuran, diplomasi, dan pengakuan internasional hingga kedaulatan diakui pada akhir 1949.",
+              "points": [
+                "Pertempuran Surabaya terjadi November 1945.",
+                "Perundingan Linggarjati, Renville, dan Roem-Royen adalah jalur diplomasi.",
+                "Agresi Militer Belanda mendapat tekanan internasional.",
+                "Konferensi Meja Bundar menghasilkan pengakuan kedaulatan pada 1949."
+              ],
+              "steps": [
+                "Bedakan perjuangan fisik dan diplomasi.",
+                "Urutkan perundingan dan agresi secara garis besar.",
+                "Kenali hasil akhir pengakuan kedaulatan."
+              ],
+              "traps": [
+                "Menganggap kemerdekaan selesai tanpa tantangan setelah proklamasi.",
+                "Menukar hasil Linggarjati dan KMB."
+              ],
+              "example": "Contoh: diplomasi penting karena pengakuan negara lain memperkuat kedaulatan Indonesia."
+            },
+            {
+              "id": "komponen-pertahanan",
+              "title": "Komponen Pertahanan",
+              "summary": "Pertahanan negara disusun melalui komponen utama, cadangan, dan pendukung. TNI adalah komponen utama; warga dan sumber daya nasional dapat disiapkan sebagai cadangan atau pendukung sesuai undang-undang.",
+              "points": [
+                "TNI bertugas menjaga kedaulatan dan keutuhan wilayah dari ancaman militer.",
+                "Polri menjaga keamanan dan ketertiban masyarakat.",
+                "Komponen cadangan disiapkan untuk memperkuat komponen utama.",
+                "Komponen pendukung meliputi sumber daya manusia, alam, buatan, serta sarana prasarana."
+              ],
+              "steps": [
+                "Tentukan jenis ancaman: militer, ketertiban, atau nonmiliter.",
+                "Pasangkan ancaman dengan institusi dan komponen yang tepat.",
+                "Bedakan pertahanan negara dari keamanan publik."
+              ],
+              "traps": [
+                "Menganggap semua warga otomatis menjadi prajurit.",
+                "Menukar tugas TNI dan Polri."
+              ],
+              "example": "Contoh: industri strategis yang mendukung alat pertahanan termasuk sumber daya pendukung."
+            },
+            {
+              "id": "ancaman-negara",
+              "title": "Ancaman Negara",
+              "summary": "Ancaman terhadap negara dapat berbentuk militer, nonmiliter, atau hibrida. Bentuknya meliputi agresi, terorisme, kejahatan siber, disinformasi, bencana, wabah, dan gangguan ekonomi.",
+              "points": [
+                "Ancaman militer memakai kekuatan bersenjata.",
+                "Ancaman nonmiliter dapat berasal dari ideologi, politik, ekonomi, sosial budaya, teknologi, dan keselamatan umum.",
+                "Ancaman hibrida menggabungkan beberapa cara sekaligus.",
+                "Respons harus proporsional dan sesuai hukum."
+              ],
+              "steps": [
+                "Identifikasi sumber dan cara ancaman bekerja.",
+                "Tentukan aspek ketahanan yang terdampak.",
+                "Pilih respons yang melibatkan institusi berwenang dan masyarakat."
+              ],
+              "traps": [
+                "Menganggap ancaman hanya datang dari negara lain.",
+                "Menjawab hoaks dengan kekerasan atau penyebaran data pribadi."
+              ],
+              "example": "Contoh: serangan siber pada layanan publik adalah ancaman nonmiliter yang dapat berdampak luas."
+            },
+            {
+              "id": "soal-integritas-asn",
+              "title": "Soal Integritas ASN",
+              "summary": "Soal integritas ASN biasanya menempatkan peserta pada konflik antara aturan, tekanan atasan, kepentingan pribadi, dan pelayanan publik. Jawaban terbaik menjaga kejujuran, netralitas, akuntabilitas, dan kepentingan masyarakat.",
+              "points": [
+                "ASN wajib setia pada Pancasila, UUD 1945, NKRI, dan pemerintah yang sah.",
+                "ASN harus netral dari pengaruh politik praktis.",
+                "Gratifikasi yang berhubungan dengan jabatan wajib ditolak/dilaporkan sesuai ketentuan.",
+                "Pelayanan tidak boleh diskriminatif."
+              ],
+              "steps": [
+                "Cari pilihan yang menolak keuntungan pribadi.",
+                "Utamakan prosedur, dokumentasi, dan pelaporan.",
+                "Singkirkan alasan loyalitas yang melanggar aturan."
+              ],
+              "traps": [
+                "Mengikuti perintah atasan yang jelas melanggar hukum.",
+                "Memprioritaskan kerabat dalam layanan publik."
+              ],
+              "example": "Contoh: ASN menolak titipan proyek dari keluarga dan mengikuti proses pengadaan yang transparan."
+            },
+            {
+              "id": "pemilu",
+              "title": "Pemilu",
+              "summary": "Pemilu adalah sarana kedaulatan rakyat untuk memilih wakil dan pemimpin secara langsung, umum, bebas, rahasia, jujur, dan adil. Penyelenggaraannya melibatkan KPU, Bawaslu, dan DKPP dengan fungsi berbeda.",
+              "points": [
+                "Asas pemilu: luber jurdil.",
+                "Pemilu dilaksanakan berkala lima tahun.",
+                "KPU menyelenggarakan, Bawaslu mengawasi, DKPP menegakkan kode etik penyelenggara.",
+                "Peserta pemilu meliputi partai politik dan perseorangan sesuai jenis pemilihan."
+              ],
+              "steps": [
+                "Pasangkan lembaga dengan fungsinya.",
+                "Bedakan pemilu legislatif, presiden, dan kepala daerah.",
+                "Perhatikan asas rahasia dan bebas dari paksaan."
+              ],
+              "traps": [
+                "Menganggap Bawaslu menetapkan hasil pemilu.",
+                "Menganggap suara dapat diwakilkan secara bebas."
+              ],
+              "example": "Contoh: dugaan pelanggaran kampanye diawasi Bawaslu, sedangkan tahapan pemungutan suara diselenggarakan KPU."
+            },
+            {
+              "id": "urusan-pemerintahan",
+              "title": "Urusan Pemerintahan",
+              "summary": "Urusan pemerintahan dibagi antara pemerintah pusat dan daerah. Urusan absolut menjadi kewenangan pusat, urusan konkuren dibagi, dan urusan pemerintahan umum dijalankan untuk menjaga kesatuan serta ketertiban.",
+              "points": [
+                "Urusan absolut meliputi politik luar negeri, pertahanan, keamanan, yustisi, moneter/fiskal nasional, dan agama.",
+                "Urusan konkuren menjadi dasar otonomi daerah, misalnya pendidikan dan kesehatan.",
+                "Otonomi daerah bertujuan mempercepat kesejahteraan dan pelayanan.",
+                "Pemerintah daerah tetap berada dalam NKRI."
+              ],
+              "steps": [
+                "Tentukan apakah urusan menyangkut kedaulatan nasional atau layanan daerah.",
+                "Pasangkan urusan dengan tingkat pemerintahan.",
+                "Bedakan desentralisasi, dekonsentrasi, dan tugas pembantuan."
+              ],
+              "traps": [
+                "Menganggap daerah dapat mengatur pertahanan sendiri.",
+                "Menganggap semua urusan harus ditangani pusat."
+              ],
+              "example": "Contoh: pengelolaan sekolah dasar adalah urusan konkuren yang banyak dijalankan pemerintah daerah."
+            }
+          ]
+        },
+        {
+          "name": "Strategi",
+          "topics": [
+            {
+              "id": "strategi-mengerjakan-twk",
+              "title": "Strategi Mengerjakan TWK",
+              "summary": "Strategi TWK yang efektif adalah menguasai konsep inti, mengenali kata kunci, dan tidak terjebak pilihan yang terdengar patriotik tetapi melanggar nilai Pancasila atau hukum. Soal faktual dijawab cepat; soal kasus dinilai dari prinsipnya.",
+              "points": [
+                "Kelompokkan materi: Pancasila, UUD, NKRI, Bhinneka, sejarah, bahasa, dan integritas.",
+                "Pada soal kasus, cari nilai yang dilindungi.",
+                "Jawaban terbaik biasanya inklusif, lawful, dan mengutamakan kepentingan publik."
+              ],
+              "steps": [
+                "Baca perintah soal dan kata negatif seperti kecuali/tidak.",
+                "Eliminasi pilihan ekstrem atau diskriminatif.",
+                "Tandai soal hafalan yang ragu dan lanjutkan."
+              ],
+              "traps": [
+                "Memilih jawaban paling keras karena terasa nasionalis.",
+                "Menghabiskan waktu pada satu pasal yang terlupa."
+              ],
+              "example": "Contoh: pada konflik antarwarga, musyawarah dan penegakan hukum lebih tepat daripada pembalasan kelompok."
+            },
+            {
+              "id": "jebakan-tips-twk",
+              "title": "Jebakan & Tips TWK",
+              "summary": "Jebakan TWK sering berupa istilah yang tertukar, pilihan yang sebagian benar, dan tindakan yang tampak heroik tetapi melanggar aturan. Ketelitian membaca kata 'paling tepat', 'kecuali', dan 'bukan' sangat menentukan.",
+              "points": [
+                "Bedakan dasar negara, konstitusi, bentuk negara, dan semboyan.",
+                "Perhatikan lembaga yang berwenang.",
+                "Pilihan yang mengorbankan kelompok lain biasanya salah.",
+                "Soal bahasa menuntut kalimat paling efektif, bukan paling panjang."
+              ],
+              "steps": [
+                "Garis bawahi kata kunci dan negasi.",
+                "Uji tiap opsi terhadap prinsip Pancasila dan hukum.",
+                "Jangan mengubah jawaban tanpa alasan konsep yang jelas."
+              ],
+              "traps": [
+                "Terpancing kata 'wajib', 'selalu', atau 'semua' tanpa memeriksa konteks.",
+                "Menganggap kritik selalu bertentangan dengan nasionalisme."
+              ],
+              "example": "Contoh: pilihan yang melarang seluruh budaya asing terdengar tegas, tetapi tidak sesuai dengan keterbukaan yang selektif."
+            },
+            {
+              "id": "manajemen-waktu-twk",
+              "title": "Manajemen Waktu TWK",
+              "summary": "Manajemen waktu TWK bertujuan memberi ruang cukup untuk TIU dan TKP tanpa mengorbankan ketelitian. Soal faktual yang diketahui langsung dijawab; soal kasus dibaca seperlunya dan pilihan ekstrem segera disingkirkan.",
+              "points": [
+                "Buat target waktu pribadi untuk blok TWK.",
+                "Lewati sementara soal yang benar-benar tidak diketahui.",
+                "Sisakan waktu akhir untuk memeriksa negasi dan jawaban kosong.",
+                "Jangan terpaku pada satu soal sejarah atau pasal."
+              ],
+              "steps": [
+                "Kerjakan soal yang paling yakin lebih dahulu.",
+                "Tandai soal ragu dengan satu kandidat jawaban.",
+                "Kembali hanya setelah semua soal tersentuh."
+              ],
+              "traps": [
+                "Membaca ulang semua opsi berkali-kali.",
+                "Mengosongkan jawaban padahal tebakan terarah masih mungkin benar."
+              ],
+              "example": "Contoh: jika dua opsi tersisa dan satu melanggar prinsip persatuan, pilih yang inklusif lalu lanjut."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TKP",
+      "label": "TKP",
+      "groups": [
+        {
+          "name": "Dasar TKP",
+          "topics": [
+            {
+              "id": "cara-menilai-tkp",
+              "title": "Cara Menilai TKP",
+              "summary": "TKP menilai kecenderungan perilaku dalam situasi kerja dan kehidupan bermasyarakat. Setiap opsi mempunyai bobot berbeda; pilihan terbaik menunjukkan tanggung jawab, empati, inisiatif, kolaborasi, dan kepatuhan pada etika.",
+              "points": [
+                "Tidak ada satu kunci benar-mutlak seperti TWK/TIU; opsi dinilai bertingkat.",
+                "Jawaban kuat memberi manfaat bagi publik dan menyelesaikan masalah.",
+                "Tindakan pasif, menyalahkan orang lain, atau melanggar aturan biasanya berbobot rendah.",
+                "Semua soal sebaiknya dijawab."
+              ],
+              "steps": [
+                "Identifikasi masalah dan pihak yang terdampak.",
+                "Nilai opsi dari dampak, inisiatif, dan etika.",
+                "Pilih tindakan paling konstruktif yang tetap realistis."
+              ],
+              "traps": [
+                "Memilih jawaban paling ideal tetapi mengabaikan prosedur keselamatan.",
+                "Memilih diam karena takut salah."
+              ],
+              "example": "Contoh: saat antrean layanan kacau, menata ulang alur dan memberi informasi jelas lebih kuat daripada menyuruh warga menunggu tanpa penjelasan."
+            },
+            {
+              "id": "peta-6-aspek-tkp",
+              "title": "Peta 6 Aspek TKP",
+              "summary": "Enam aspek TKP adalah pelayanan publik, jejaring kerja, sosial budaya, teknologi informasi dan komunikasi, profesionalisme, serta anti radikalisme. Mengenali aspek membantu memilih perilaku yang paling relevan dengan situasi.",
+              "points": [
+                "Pelayanan publik: kepuasan dan hak pengguna layanan.",
+                "Jejaring kerja: kolaborasi dan hubungan profesional.",
+                "Sosial budaya: adaptasi pada keberagaman.",
+                "Teknologi informasi: pemanfaatan dan etika digital.",
+                "Profesionalisme: kompetensi, tanggung jawab, dan pengembangan diri.",
+                "Anti radikalisme: menolak kekerasan dan paham yang mengancam persatuan."
+              ],
+              "steps": [
+                "Tentukan aspek dominan dari konflik soal.",
+                "Cari perilaku yang paling langsung menjawab aspek itu.",
+                "Periksa apakah pilihan juga menjaga etika umum."
+              ],
+              "traps": [
+                "Menjawab semua soal dengan pola yang sama tanpa membaca konteks.",
+                "Mengabaikan aspek keselamatan dan hukum."
+              ],
+              "example": "Contoh: konflik jadwal antartim terutama menguji jejaring kerja dan profesionalisme."
+            }
+          ]
+        },
+        {
+          "name": "6 Aspek TKP",
+          "topics": [
+            {
+              "id": "pelayanan-publik",
+              "title": "Pelayanan Publik",
+              "summary": "Aspek pelayanan publik menilai kemampuan memberi layanan yang adil, cepat, jelas, dan berorientasi pada kebutuhan masyarakat. Pengguna layanan tidak boleh dibedakan berdasarkan kedekatan atau imbalan.",
+              "points": [
+                "Dengarkan kebutuhan dan jelaskan prosedur.",
+                "Berikan kepastian waktu dan tindak lanjut.",
+                "Prioritaskan kelompok rentan sesuai ketentuan.",
+                "Tangani keluhan dengan empati dan solusi."
+              ],
+              "steps": [
+                "Pahami hambatan pengguna layanan.",
+                "Pilih tindakan yang memperjelas dan mempercepat proses secara adil.",
+                "Dokumentasikan tindak lanjut bila diperlukan."
+              ],
+              "traps": [
+                "Meminta imbalan untuk mempercepat layanan.",
+                "Menyalahkan warga yang belum memahami prosedur."
+              ],
+              "example": "Contoh: petugas membantu lansia mengisi formulir sambil tetap menjaga urutan antrean yang adil."
+            },
+            {
+              "id": "jejaring-kerja",
+              "title": "Jejaring Kerja",
+              "summary": "Jejaring kerja menilai kemampuan membangun hubungan, berkomunikasi, dan bekerja sama lintas orang atau unit. Tujuannya mencapai hasil bersama tanpa mengorbankan etika dan tanggung jawab pribadi.",
+              "points": [
+                "Sampaikan kebutuhan dan batasan secara jelas.",
+                "Berbagi informasi yang relevan dan tepat waktu.",
+                "Hargai peran serta keahlian pihak lain.",
+                "Selesaikan konflik melalui dialog dan kesepakatan."
+              ],
+              "steps": [
+                "Identifikasi pihak yang perlu dilibatkan.",
+                "Pilih komunikasi yang membuka solusi bersama.",
+                "Tindak lanjuti kesepakatan dengan pembagian peran."
+              ],
+              "traps": [
+                "Bekerja sendiri untuk terlihat paling berjasa.",
+                "Menyebar keluhan tentang rekan ke pihak yang tidak berkepentingan."
+              ],
+              "example": "Contoh: saat data dari unit lain terlambat, menghubungi penanggung jawab dan menyepakati tenggat baru lebih baik daripada menunggu diam."
+            },
+            {
+              "id": "sosial-budaya",
+              "title": "Sosial Budaya",
+              "summary": "Aspek sosial budaya menilai kemampuan beradaptasi dan berinteraksi dalam masyarakat yang beragam. Sikap yang diharapkan adalah menghormati perbedaan, peka terhadap norma setempat, dan tetap menjaga prinsip keadilan.",
+              "points": [
+                "Pelajari kebiasaan setempat sebelum menilai.",
+                "Gunakan bahasa yang sopan dan mudah dipahami.",
+                "Libatkan tokoh atau warga setempat secara tepat.",
+                "Tolak diskriminasi dan stereotip."
+              ],
+              "steps": [
+                "Kenali perbedaan nilai atau kebiasaan dalam soal.",
+                "Pilih pendekatan yang menghormati warga dan tujuan tugas.",
+                "Cari titik temu tanpa melanggar aturan."
+              ],
+              "traps": [
+                "Memaksakan kebiasaan daerah asal.",
+                "Menganggap satu kelompok lebih unggul dari kelompok lain."
+              ],
+              "example": "Contoh: petugas menyesuaikan jadwal sosialisasi dengan kegiatan warga agar partisipasi meningkat."
+            },
+            {
+              "id": "teknologi-informasi",
+              "title": "Teknologi Informasi",
+              "summary": "Aspek teknologi informasi menilai kemampuan memanfaatkan teknologi untuk bekerja dan melayani, sekaligus menjaga keamanan serta etika digital. Teknologi harus membantu proses, bukan menciptakan risiko baru.",
+              "points": [
+                "Gunakan aplikasi resmi dan perbarui data dengan benar.",
+                "Jaga kata sandi, data pribadi, dan akses sistem.",
+                "Verifikasi informasi sebelum membagikan.",
+                "Bantu rekan atau warga yang kesulitan memakai layanan digital."
+              ],
+              "steps": [
+                "Tentukan manfaat teknologi pada masalah soal.",
+                "Periksa risiko keamanan dan privasi.",
+                "Pilih solusi digital yang resmi dan dapat dipertanggungjawabkan."
+              ],
+              "traps": [
+                "Membagikan data warga melalui akun pribadi.",
+                "Mengklik tautan mencurigakan demi menyelesaikan pekerjaan cepat."
+              ],
+              "example": "Contoh: memindahkan rekap manual ke formulir resmi bersama dapat mempercepat laporan dan mengurangi kesalahan."
+            },
+            {
+              "id": "profesionalisme",
+              "title": "Profesionalisme",
+              "summary": "Profesionalisme menilai kompetensi, disiplin, tanggung jawab, dan kemauan mengembangkan diri. Pegawai profesional menyelesaikan tugas sesuai standar, mengakui kesalahan, dan belajar dari umpan balik.",
+              "points": [
+                "Pahami target dan standar pekerjaan.",
+                "Kelola waktu serta prioritas.",
+                "Akui dan perbaiki kesalahan secara terbuka.",
+                "Tingkatkan kemampuan melalui belajar dan evaluasi."
+              ],
+              "steps": [
+                "Tentukan tanggung jawab utama dalam situasi.",
+                "Pilih tindakan yang menjaga mutu dan tenggat.",
+                "Ambil pelajaran agar kesalahan tidak berulang."
+              ],
+              "traps": [
+                "Menyembunyikan kesalahan agar terlihat sempurna.",
+                "Menolak tugas baru hanya karena belum terbiasa."
+              ],
+              "example": "Contoh: ketika laporan keliru, memperbaikinya dan memberi tahu pihak terkait lebih profesional daripada diam."
+            },
+            {
+              "id": "anti-radikalisme",
+              "title": "Anti Radikalisme",
+              "summary": "Aspek anti radikalisme menilai penolakan terhadap kekerasan, intoleransi, dan paham yang mengancam Pancasila serta persatuan. Respons yang tepat mengutamakan pencegahan, dialog, pelaporan, dan perlindungan keselamatan.",
+              "points": [
+                "Hormati keberagaman agama, suku, dan pandangan yang sah.",
+                "Tolak ajakan kekerasan dan ujaran kebencian.",
+                "Laporkan indikasi ancaman melalui saluran resmi.",
+                "Perkuat literasi dan ketahanan diri dari propaganda."
+              ],
+              "steps": [
+                "Kenali tanda ajakan kekerasan atau permusuhan kelompok.",
+                "Utamakan keselamatan dan jangan bertindak sendiri secara berbahaya.",
+                "Pilih pencegahan serta pelaporan yang sesuai prosedur."
+              ],
+              "traps": [
+                "Membalas ujaran kebencian dengan kekerasan.",
+                "Menyebarkan konten ekstrem untuk memperingatkan orang lain tanpa konteks aman."
+              ],
+              "example": "Contoh: menolak ajakan merusak rumah ibadah dan melaporkannya kepada pihak berwenang adalah sikap anti radikalisme."
+            }
+          ]
+        },
+        {
+          "name": "Strategi",
+          "topics": [
+            {
+              "id": "strategi-jebakan-tkp",
+              "title": "Strategi & Jebakan TKP",
+              "summary": "Strategi TKP adalah memilih perilaku paling bertanggung jawab, solutif, dan berdampak baik. Jebakan muncul pada opsi yang terdengar tegas tetapi melanggar etika, terlalu pasif, atau hanya menguntungkan diri sendiri.",
+              "points": [
+                "Utamakan keselamatan, hukum, dan kepentingan publik.",
+                "Pilih inisiatif yang disertai komunikasi dan tindak lanjut.",
+                "Hindari menyalahkan, menghindar, atau menunggu tanpa alasan.",
+                "Jawaban yang melibatkan pihak lain harus tetap jelas tanggung jawabnya."
+              ],
+              "steps": [
+                "Baca situasi dan tentukan aspek dominan.",
+                "Bandingkan opsi berdasarkan dampak dan etika.",
+                "Jangan kosongkan jawaban."
+              ],
+              "traps": [
+                "Memilih opsi paling panjang tanpa menilai isinya.",
+                "Menganggap semua tindakan berani pasti berbobot tinggi."
+              ],
+              "example": "Contoh: menegur rekan yang melanggar prosedur secara sopan dan melaporkan bila berlanjut lebih kuat daripada diam atau mempermalukannya di depan umum."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
