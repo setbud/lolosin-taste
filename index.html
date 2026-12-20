@@ -6,11 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
-    <meta name="description" content="Lolosin: ruang latihan SKD CPNS — TWK, TIU, dan TKP dengan Tes Kesiapan, drilling per topik, Utang Review, Rumus &amp; Materi, dan simulasi Try Out CAT. Gratis, tanpa login wajib." />
-    <meta name="theme-color" id="metaThemeColor" content="#F6F4EF" />
+    <meta name="description" content="Lolosin: instrumen latihan SKD CPNS — TWK, TIU, dan TKP dengan kalibrasi Passing Grade, Tes Kesiapan, drilling per topik, Utang Review, Rumus &amp; Materi, dan simulasi Try Out CAT. Gratis, tanpa login wajib." />
+    <meta name="theme-color" id="metaThemeColor" content="#F5F4F0" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Lolosin — Latihan SKD yang tahu kelemahanmu" />
-    <meta property="og:description" content="5.760 soal SKD CPNS, 10 paket Try Out CAT, gauge Passing Grade TWK/TIU/TKP, drilling per topik, dan Utang Review. Gratis." />
+    <meta property="og:description" content="5.760 soal SKD CPNS, 10 paket Try Out CAT, kalibrasi Passing Grade TWK/TIU/TKP, drilling per topik, dan Utang Review. Gratis." />
     <link rel="canonical" href="https://setbud.github.io/lolosin-taste/" />
     <meta property="og:url" content="https://setbud.github.io/lolosin-taste/" />
     <meta property="og:image" content="https://setbud.github.io/lolosin-taste/assets/og-lolosin.png" />
@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/font.css" />
     <link rel="stylesheet" href="assets/styles.css" />
     <script>
-      /* Anti-FOUC: terapkan tema & skala huruf sebelum render pertama */
+      /* Anti-FOUC: terapkan tema optik & skala huruf sebelum render pertama */
       (function () {
         try {
           var t = localStorage.getItem("lolosin.theme");
@@ -34,7 +34,7 @@
           }
           document.documentElement.setAttribute("data-theme", t);
           document.documentElement.style.colorScheme = t === "gelap" ? "dark" : "light";
-          var tc = t === "gelap" ? "#0E0E11" : t === "sepia" ? "#EFE5D2" : "#F6F4EF";
+          var tc = t === "gelap" ? "#08090A" : t === "sepia" ? "#EFE6D5" : "#F5F4F0";
           var m = document.getElementById("metaThemeColor");
           if (m) m.setAttribute("content", tc);
           var f = parseInt(localStorage.getItem("lolosin.fscale"), 10);
@@ -47,90 +47,159 @@
   <body>
     <a href="#app" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
-    <header class="topbar">
-      <div class="topbar-in">
-        <button type="button" class="brand" data-nav="home" aria-label="Lolosin, kembali ke Beranda">
-          <span class="brand-mark" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          </span>
-          <span class="brand-name">Lolosin</span>
-        </button>
+    <!-- Layer 0: Living Spatial Optical Horizon Canvas (non-interactive) -->
+    <canvas id="opticalField" class="optical-field" aria-hidden="true"></canvas>
 
-        <nav class="topnav" id="topNav" aria-label="Navigasi utama">
-          <span class="spring-pill" id="topNavPill" aria-hidden="true"></span>
-          <button type="button" data-nav="home">Beranda</button>
-          <button type="button" data-nav="latihan">Latihan</button>
-          <button type="button" data-nav="tryout">Try Out</button>
-          <button type="button" data-nav="materi">Materi</button>
-          <button type="button" data-nav="bahas">Pembahasan</button>
-          <button type="button" data-nav="stats">Statistik</button>
-        </nav>
+    <!-- Layer 1: Floating Dynamic Morph-Island (Navigation <-> Live Session Telemetry) -->
+    <header class="island-shell" id="islandShell">
+      <div class="morph-island" id="morphIsland" data-island-mode="nav">
+        <div class="island-main">
+          <!-- Mode A: Spatial Navigation Capsule -->
+          <div class="island-slot island-nav-slot" id="islandNavSlot">
+            <button type="button" class="brand" data-nav="home" aria-label="Lolosin, kembali ke Beranda">
+              <span class="brand-aperture" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9.2" stroke-opacity="0.38" />
+                  <path d="M8.2 12.4 10.9 15l5.2-5.6" stroke-width="2.5" />
+                </svg>
+              </span>
+              <span class="brand-name">Lolosin</span>
+            </button>
 
-        <div class="top-actions">
-          <button type="button" class="icon-pill" id="themeQuickBtn" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">
-            <span id="themeQuickIco" aria-hidden="true"></span>
-            <span class="pill-lbl" id="themeQuickLbl">Terang</span>
-          </button>
-          <button type="button" class="btn ghost xs" id="acctBtn" onclick="openAccount()">Masuk</button>
-          <button type="button" class="nav-more-btn" id="navToggle" popovertarget="nav-menu" aria-controls="nav-menu" aria-expanded="false" aria-label="Buka semua menu">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
+            <nav class="island-nav" id="islandNav" aria-label="Navigasi utama">
+              <span class="spring-pill" id="islandNavPill" aria-hidden="true"></span>
+              <button type="button" data-nav="home">Beranda</button>
+              <button type="button" data-nav="latihan">Latihan</button>
+              <button type="button" data-nav="tryout">Try Out</button>
+              <button type="button" data-nav="materi">Materi</button>
+              <button type="button" data-nav="bahas">Pembahasan</button>
+              <button type="button" data-nav="stats">Statistik</button>
+            </nav>
+
+            <div class="island-actions">
+              <button type="button" class="cmd-trigger" id="cmdTrigger" onclick="if(window.LolosinSpatial)LolosinSpatial.openCommandLens()" aria-label="Buka Lensa Pencarian Cepat (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K /">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.8-3.8" />
+                </svg>
+                <span class="cmd-trigger-lbl">Lompat</span>
+                <kbd class="cmd-kbd" aria-hidden="true">Ctrl K</kbd>
+              </button>
+
+              <button type="button" class="icon-pill" id="themeQuickBtn" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">
+                <span id="themeQuickIco" aria-hidden="true"></span>
+                <span class="pill-lbl" id="themeQuickLbl">Terang</span>
+              </button>
+
+              <button type="button" class="acct-pill" id="acctBtn" onclick="openAccount()">Masuk</button>
+
+              <button type="button" class="nav-more-btn" id="navToggle" popovertarget="nav-menu" aria-controls="nav-menu" aria-expanded="false" aria-label="Buka semua menu">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode B: Live Session Telemetry (hydrated by app.js during Practice & Try Out CAT) -->
+          <div class="island-slot island-session-slot" id="islandSessionSlot" hidden></div>
         </div>
+
+        <!-- Bottom Razor-Edge Progress Filament / 110-Tick CAT Chronometer Rail -->
+        <div class="island-rail" id="islandProgressRail" hidden aria-hidden="true"></div>
       </div>
 
-      <!-- Compact native popover menu for Pembahasan / overflow / zoomed reflow -->
+      <!-- Compact native popover menu for mobile, Pembahasan & 200% zoom reflow -->
       <div id="nav-menu" popover="auto" class="nav-popover" aria-label="Menu navigasi lengkap">
         <button type="button" data-nav="home">Beranda</button>
-        <button type="button" data-nav="latihan">Latihan</button>
+        <button type="button" data-nav="latihan">Latihan &amp; Drilling</button>
         <button type="button" data-nav="tryout">Try Out CAT</button>
         <button type="button" data-nav="materi">Rumus &amp; Materi</button>
         <button type="button" data-nav="bahas">Pembahasan</button>
         <button type="button" data-nav="stats">Statistik &amp; Pengaturan</button>
+        <button type="button" class="nav-pop-cmd" id="popoverCmdBtn" onclick="closeNavPopover();if(window.LolosinSpatial)LolosinSpatial.openCommandLens()">Lensa Pencarian Cepat (Ctrl+K)</button>
       </div>
     </header>
 
-    <main id="app" tabindex="-1"></main>
+    <!-- Layer 2: Frameless Spatial Viewport -->
+    <main id="app" class="spatial-stage" tabindex="-1"></main>
 
-    <!-- 5-tab tactile Rubber Dock for mobile (thumb-zone friendly, hides on desktop & ultra-zoom reflow) -->
+    <!-- Layer 3: Floating Mobile Morph-Dock (Thumb-zone rubber-spring dock on < 48rem) -->
     <nav class="botnav" id="botNav" aria-label="Navigasi cepat">
       <div class="botnav-in" id="botNavIn">
         <span class="dock-pill" id="botNavPill" aria-hidden="true"></span>
         <button type="button" data-nav="home">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
           <span>Beranda</span>
         </button>
         <button type="button" data-nav="latihan">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></svg>
           <span>Latihan</span>
         </button>
         <button type="button" data-nav="tryout">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg>
           <span>Try Out</span>
         </button>
         <button type="button" data-nav="materi">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /><path d="M9 7h7M9 11h5" /></svg>
           <span>Materi</span>
         </button>
         <button type="button" data-nav="stats">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
           <span>Statistik</span>
         </button>
       </div>
     </nav>
 
-    <!-- Native modal <dialog> for confirmations, sheets, CAT mobile navigator, account -->
+    <!-- Layer 4: Spatial Command Lens (Ctrl+K / '/') -->
+    <dialog class="cmd-dlg" id="cmdLensDlg" closedby="any" aria-label="Lensa Perintah dan Pencarian Cepat">
+      <div class="cmd-shell" id="cmdShell">
+        <div class="cmd-bar">
+          <span class="cmd-bar-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.8-3.8" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="cmdInput"
+            class="cmd-input"
+            placeholder="Cari 36 topik drilling, 10 paket Try Out, 68 rumus, atau mode…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Cari topik drilling, paket Try Out, rumus, atau perintah"
+          />
+          <button type="button" class="cmd-esc" onclick="if(window.LolosinSpatial)LolosinSpatial.closeCommandLens()" aria-label="Tutup lensa perintah">Esc</button>
+        </div>
+        <div class="cmd-results-wrap" id="cmdResultsWrap">
+          <div class="cmd-active-pill" id="cmdActivePill" aria-hidden="true"></div>
+          <div class="cmd-results" id="cmdResults" role="listbox" aria-label="Hasil pencarian cepat"></div>
+        </div>
+        <div class="cmd-foot" aria-hidden="true">
+          <span><kbd>↑</kbd> <kbd>↓</kbd> navigasi</span>
+          <span><kbd>Enter</kbd> buka</span>
+          <span><kbd>Esc</kbd> tutup</span>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Layer 5: Native modal <dialog> for confirmations, sheets, CAT mobile navigator, account -->
     <dialog class="sheet-dlg" id="sheetDlg" closedby="any" aria-labelledby="sheetTitle">
       <div class="sheet-box" id="sheetBox"></div>
     </dialog>
 
-    <!-- Native modal <dialog> for image / SVG lightbox zoom -->
+    <!-- Layer 6: Native modal <dialog> for image / SVG lightbox zoom -->
     <dialog class="lightbox-dlg" id="lightboxDlg" closedby="any" aria-label="Pratinjau gambar diperbesar">
       <button type="button" class="lb-close" onclick="closeLightbox()">Tutup</button>
       <div class="lb-box" id="lbBox"></div>
     </dialog>
 
+    <!-- Layer 7: Precision Telemetry Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <!-- Script Load Order: Spatial Physics & Canvas Engine BEFORE Application Logic -->
+    <script src="assets/spatial-engine.js" defer></script>
     <script src="assets/app.js" defer></script>
   </body>
 </html>

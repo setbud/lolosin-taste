@@ -1,205 +1,128 @@
 "use strict";
 
 /* ==========================================================================
-   1. D3 MOTION PRO SPRING PHYSICS & UI MOMENTS MICRO-INTERACTION ENGINE
+   1. SPATIAL ENGINE BRIDGE (DEFENSIVE ADAPTER FOR window.LolosinSpatial)
    ========================================================================== */
-var SPRING_PRESETS = {
-  follow: { stiffness: 900, damping: 50 },
-  settle: { stiffness: 280, damping: 22 },
-  soft:   { stiffness: 260, damping: 24 },
-  lead:   { stiffness: 620, damping: 36 },
-  trail:  { stiffness: 190, damping: 19 },
-  pop:    { stiffness: 520, damping: 16 }
-};
-
 function prefersReducedMotion() {
   return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
-function createSpring(initial, preset) {
-  var src = typeof preset === "string" ? (SPRING_PRESETS[preset] || SPRING_PRESETS.settle) : preset;
-  var cfg = { stiffness: src.stiffness, damping: src.damping };
-  var x = initial || 0, v = 0, target = x;
-  return {
-    get value() { return x; },
-    get velocity() { return v; },
-    setTarget: function (next, overridePreset) {
-      target = next;
-      if (overridePreset) {
-        var c = typeof overridePreset === "string" ? SPRING_PRESETS[overridePreset] : overridePreset;
-        if (c) { cfg.stiffness = c.stiffness; cfg.damping = c.damping; }
-      }
-    },
-    snap: function (next) { x = next; target = next; v = 0; },
-    step: function (dt) {
-      dt = Math.min(0.05, Math.max(0.001, dt || 1 / 60));
-      var steps = Math.max(1, Math.ceil(dt / (1 / 120)));
-      var h = dt / steps;
-      for (var i = 0; i < steps; i++) {
-        var force = -cfg.stiffness * (x - target) - cfg.damping * v;
-        v += force * h;
-        x += v * h;
-      }
-      return x;
-    },
-    isSettled: function (eps) {
-      eps = eps || 0.08;
-      return Math.abs(x - target) < eps && Math.abs(v) < eps;
-    }
-  };
+function sp() {
+  return window.LolosinSpatial || null;
+}
+function hasSp(fn) {
+  var s = sp();
+  return !!(s && typeof s[fn] === "function");
 }
 
-/* Dual-edge rubber-spring indicator for topnav, mobile Rubber Dock, and segmented controls */
-var pillControllers = new WeakMap();
-function syncSpringPill(container, pillEl, activeBtn, instant) {
-  if (!container || !pillEl) return;
-  if (!activeBtn || container.offsetParent === null) {
-    pillEl.style.opacity = "0";
-    return;
-  }
-  var cr = container.getBoundingClientRect();
-  var br = activeBtn.getBoundingClientRect();
-  if (br.width <= 0 || cr.width <= 0) {
-    pillEl.style.opacity = "0";
-    return;
-  }
-  /* Skip gliding pill if flex items wrapped onto multiple rows */
-  var btns = container.querySelectorAll("button");
-  var wrapped = false;
-  if (btns.length > 1) {
-    var firstTop = btns[0].getBoundingClientRect().top;
-    for (var i = 1; i < btns.length; i++) {
-      if (Math.abs(btns[i].getBoundingClientRect().top - firstTop) > 6) { wrapped = true; break; }
-    }
-  }
-  if (wrapped) {
-    container.classList.remove("has-pill");
-    pillEl.style.opacity = "0";
-    return;
-  }
-  container.classList.add("has-pill");
-
-  var padLeft = parseFloat(getComputedStyle(container).borderLeftWidth) || 0;
-  var targetL = br.left - cr.left - padLeft;
-  var targetR = targetL + br.width;
-
-  var ctrl = pillControllers.get(pillEl);
-  if (!ctrl) {
-    ctrl = { sL: createSpring(targetL, "lead"), sR: createSpring(targetR, "trail"), raf: 0, lastT: 0, inited: false };
-    pillControllers.set(pillEl, ctrl);
-  }
-
-  pillEl.style.opacity = "1";
-  if (instant || !ctrl.inited || prefersReducedMotion()) {
-    ctrl.sL.snap(targetL);
-    ctrl.sR.snap(targetR);
-    ctrl.inited = true;
-    pillEl.style.transform = "translate3d(" + targetL.toFixed(1) + "px,0,0)";
-    pillEl.style.width = Math.max(0, targetR - targetL).toFixed(1) + "px";
-    return;
-  }
-
-  /* Assign faster lead spring to the edge heading toward target, slower trail spring to lagging edge */
-  var movingRight = targetL >= ctrl.sL.value;
-  ctrl.sL.setTarget(targetL, movingRight ? "trail" : "lead");
-  ctrl.sR.setTarget(targetR, movingRight ? "lead" : "trail");
-
-  if (!ctrl.raf) {
-    ctrl.lastT = performance.now();
-    var tick = function (now) {
-      var dt = (now - ctrl.lastT) / 1000;
-      ctrl.lastT = now;
-      var l = ctrl.sL.step(dt);
-      var r = ctrl.sR.step(dt);
-      var w = Math.max(8, r - l);
-      pillEl.style.transform = "translate3d(" + l.toFixed(2) + "px,0,0)";
-      pillEl.style.width = w.toFixed(2) + "px";
-      if (!ctrl.sL.isSettled(0.12) || !ctrl.sR.isSettled(0.12)) {
-        ctrl.raf = requestAnimationFrame(tick);
-      } else {
-        ctrl.raf = 0;
-        pillEl.style.transform = "translate3d(" + targetL.toFixed(1) + "px,0,0)";
-        pillEl.style.width = Math.max(0, targetR - targetL).toFixed(1) + "px";
-      }
-    };
-    ctrl.raf = requestAnimationFrame(tick);
+var _lastAmbientKey = "";
+function spAmbient(mode, opts) {
+  var key = mode + "|" + ((opts && opts.route) || "") + "|" + (opts && opts.progress != null ? Math.round(opts.progress * 100) : "");
+  if (key === _lastAmbientKey) return;
+  _lastAmbientKey = key;
+  if (hasSp("setAmbientMode")) {
+    try { sp().setAmbientMode(mode, opts || {}); } catch (e) {}
   }
 }
 
-/* Magnetic pointer-follow primary CTA (desktop fine pointer only) */
-function bindMagneticButtons() {
-  if (prefersReducedMotion()) return;
-  if (!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
-  document.querySelectorAll(".btn-magnetic").forEach(function (btn) {
-    if (btn._magBound) return;
-    btn._magBound = true;
-    var sx = createSpring(0, "follow"), sy = createSpring(0, "follow");
-    var raf = 0, lastT = 0;
-    var inner = btn.querySelector(".btn-inner");
-    function loop(now) {
-      var dt = (now - lastT) / 1000;
-      lastT = now;
-      var x = sx.step(dt), y = sy.step(dt);
-      btn.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
-      if (inner) inner.style.transform = "translate3d(" + (x * 0.35).toFixed(2) + "px," + (y * 0.35).toFixed(2) + "px,0)";
-      if (!sx.isSettled(0.05) || !sy.isSettled(0.05)) {
-        raf = requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-        if (Math.abs(x) < 0.1 && Math.abs(y) < 0.1) {
-          btn.style.transform = "";
-          if (inner) inner.style.transform = "";
-        }
-      }
-    }
-    function start() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); } }
-    btn.addEventListener("pointermove", function (e) {
-      var r = btn.getBoundingClientRect();
-      var dx = e.clientX - (r.left + r.width / 2);
-      var dy = e.clientY - (r.top + r.height / 2);
-      sx.setTarget(Math.max(-7, Math.min(7, dx * 0.16)), "follow");
-      sy.setTarget(Math.max(-5, Math.min(5, dy * 0.16)), "follow");
-      start();
-    });
-    btn.addEventListener("pointerleave", function () {
-      sx.setTarget(0, "settle");
-      sy.setTarget(0, "settle");
-      start();
-    });
-  });
-}
-
-/* UI Moments radial micro-burst particles for correct practice answer */
-function spawnBurst(anchorEl) {
-  if (!anchorEl || prefersReducedMotion()) return;
-  var r = anchorEl.getBoundingClientRect();
-  var cx = r.left + r.width / 2;
-  var cy = r.top + r.height / 2;
-  var count = 7;
-  for (var i = 0; i < count; i++) {
-    var angle = (Math.PI * 2 * i) / count - Math.PI / 2;
-    var dist = 20 + (i % 2) * 8;
-    var dot = document.createElement("span");
-    dot.className = "burst-dot";
-    dot.style.left = (cx - 3) + "px";
-    dot.style.top = (cy - 3) + "px";
-    dot.style.setProperty("--bx", (Math.cos(angle) * dist).toFixed(1) + "px");
-    dot.style.setProperty("--by", (Math.sin(angle) * dist).toFixed(1) + "px");
-    document.body.appendChild(dot);
-    (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 520); })(dot);
+function spRefreshTheme() {
+  if (hasSp("refreshTheme")) {
+    try { sp().refreshTheme(); } catch (e) {}
   }
 }
 
-function hydrateSegPills(instant) {
-  document.querySelectorAll(".seg[data-spring-seg]").forEach(function (seg) {
-    var pill = seg.querySelector(".seg-pill");
-    var active = seg.querySelector("button.on");
-    syncSpringPill(seg, pill, active, instant);
-  });
+function spHydrateSegPills(instant) {
+  if (hasSp("hydrateSegPills")) {
+    try { sp().hydrateSegPills(!!instant); } catch (e) {}
+  }
+}
+
+function spSyncNavPills(route, instant) {
+  if (hasSp("syncNavPills")) {
+    try { sp().syncNavPills(route, !!instant); } catch (e) {}
+  }
+}
+
+function spAttachInteractions(root) {
+  var scope = root || app;
+  if (hasSp("attachMagnetic")) {
+    try { sp().attachMagnetic(scope); } catch (e) {}
+  }
+  if (hasSp("attachSpecular")) {
+    try { sp().attachSpecular(scope); } catch (e) {}
+  }
+}
+
+function spBurstCorrect(el) {
+  if (!el || prefersReducedMotion()) return;
+  if (hasSp("burstCorrect")) {
+    try { sp().burstCorrect(el); } catch (e) {}
+  }
+}
+
+function spRecoilWrong(el) {
+  if (!el || prefersReducedMotion()) return;
+  if (hasSp("recoilWrong")) {
+    try { sp().recoilWrong(el); } catch (e) {}
+  }
+}
+
+function spCountUp(el, from, to, dur) {
+  if (!el) return;
+  if (hasSp("countUp")) {
+    try { sp().countUp(el, from, to, dur); return; } catch (e) {}
+  }
+  if (prefersReducedMotion()) { el.textContent = fmtNum(to); return; }
+  var start = null, done = false;
+  dur = dur || 520;
+  function step(ts) {
+    if (!start) start = ts;
+    var p = Math.min(1, (ts - start) / dur);
+    var e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmtNum(Math.round(from + (to - from) * e));
+    if (p < 1) requestAnimationFrame(step);
+    else done = true;
+  }
+  requestAnimationFrame(step);
+  setTimeout(function () { if (!done) el.textContent = fmtNum(to); }, dur + 120);
+}
+
+function spSetIslandMode(mode) {
+  if (hasSp("setIslandMode")) {
+    try { sp().setIslandMode(mode); } catch (e) {}
+  }
+  var island = document.getElementById("morphIsland");
+  var navSlot = document.getElementById("islandNavSlot");
+  var sessSlot = document.getElementById("islandSessionSlot");
+  var rail = document.getElementById("islandProgressRail");
+  var isSess = mode === "session";
+  if (island) island.setAttribute("data-island-mode", isSess ? "session" : "nav");
+  if (navSlot) navSlot.hidden = isSess;
+  if (sessSlot) sessSlot.hidden = !isSess;
+  if (rail) rail.hidden = !isSess;
+}
+
+function openCmdLens() {
+  if (hasSp("openCommandLens")) {
+    try { sp().openCommandLens(); return; } catch (e) {}
+  }
+  openCmdLensFallback();
+}
+function closeCmdLens(opts) {
+  if (hasSp("closeCommandLens")) {
+    try { sp().closeCommandLens(opts); return; } catch (e) {}
+  }
+  closeCmdLensFallback();
+}
+function isCmdLensOpen() {
+  if (hasSp("isCommandLensOpen")) {
+    try { return !!sp().isCommandLensOpen(); } catch (e) {}
+  }
+  return !!(cmdLensDlg && cmdLensDlg.open);
 }
 
 /* ==========================================================================
-   2. DATA, METADATA & ON-DEMAND BANK LOADER
+   2. DATA, METADATA & ON-DEMAND BANK LOADER (ZERO EAGER 3.8MB FETCH)
    ========================================================================== */
 var BANK = null, BANK_PROMISE = null, PAKETS = [], QS = [];
 var BANK_META = {
@@ -207,7 +130,8 @@ var BANK_META = {
   pakets: 121,
   tryoutCount: 10,
   bagCounts: [1505, 2780, 1475],
-  topicCounts: [12, 17, 7]
+  topicCounts: [12, 17, 7],
+  materiCount: 68
 };
 var BAG = ["TWK", "TIU", "TKP"];
 var BAG_FULL = ["Wawasan Kebangsaan", "Intelegensia Umum", "Karakteristik Pribadi"];
@@ -270,6 +194,10 @@ function withBank(fn, showInline) {
       if (slowToast) clearTimeout(slowToast);
       hideToast();
       fn();
+      if (showInline && !SES) {
+        window.scrollTo(0, 0);
+        requestAnimationFrame(function () { if (!SES) window.scrollTo(0, 0); });
+      }
     })
     .catch(function () {
       if (slowToast) clearTimeout(slowToast);
@@ -309,7 +237,7 @@ function fmtNum(n) { return Number(n || 0).toLocaleString("id-ID"); }
 function dispPaket(name) { return String(name || "").replace(/ — /g, " · "); }
 
 /* ==========================================================================
-   3. STATE (localStorage + Smart Merge + Autosave + JSON Backup)
+   3. STATE (lolosin.v1 localStorage + Smart Merge + Autosave + JSON Backup)
    ========================================================================== */
 var LSKEY = "lolosin.v1";
 var S = null;
@@ -440,13 +368,12 @@ function toggleBookmark(qIndex) {
   if (S.bookmarks[qIndex]) { delete S.bookmarks[qIndex]; toast("Dihapus dari daftar simpanan."); }
   else { S.bookmarks[qIndex] = Date.now(); toast("Soal disimpan."); }
   save();
-  var btn = document.querySelector('[data-bm="' + qIndex + '"]');
-  if (btn) {
+  document.querySelectorAll('[data-bm="' + qIndex + '"]').forEach(function (btn) {
     var on = !!S.bookmarks[qIndex];
     btn.classList.toggle("on", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.innerHTML = BM_ICO(on) + (on ? "Tersimpan" : "Simpan");
-  }
+  });
 }
 function dueReview() { var t = todayStr(); return Object.keys(S.review).filter(function (id) { return S.review[id] && S.review[id].due <= t; }); }
 function upcomingReview() { var t = todayStr(); return Object.keys(S.review).filter(function (id) { return S.review[id] && S.review[id].due > t; }); }
@@ -457,11 +384,14 @@ function streakDays() {
   while (S.days[cur]) { n++; cur = addDays(cur, -1); }
   return n;
 }
-function completedTryoutCount() {
+function completedTryoutSet() {
   var set = {};
   (S.hist || []).forEach(function (h) { if (h && h.mode === "tryout" && h.paket != null) set[h.paket] = 1; });
   Object.keys(S.toBest || {}).forEach(function (k) { if (S.toBest[k]) set[k] = 1; });
-  return Object.keys(set).length;
+  return set;
+}
+function completedTryoutCount() {
+  return Object.keys(completedTryoutSet()).length;
 }
 
 /* Autosave sesi */
@@ -525,7 +455,7 @@ function resumeSession(sid) {
     if (!items.length) { clearSessionSave(d.sid); return; }
     var idx = Math.max(0, Math.min(d.idx || 0, items.length - 1));
     ROUTE = d.mode === "tryout" ? "tryout" : "latihan";
-    setNav();
+    setNav(true);
     if (d.kind === "exam") {
       SES = {
         sid: d.sid, kind: "exam", mode: d.mode, label: d.label, items: items, idx: idx,
@@ -545,7 +475,14 @@ function resumeSession(sid) {
     toast("Sesi dilanjutkan dari soal " + (idx + 1) + ".");
   }, false);
 }
-function leaveTo(target) { saveSession(); SES = null; stopTimer(); closeSheet(); go(target); }
+function leaveTo(target) {
+  if (SES && SES.kind === "exam") recordExamQuestionTime();
+  saveSession();
+  SES = null;
+  stopTimer();
+  closeSheet();
+  go(target);
+}
 
 /* Backup JSON */
 var pendingImport = null;
@@ -700,7 +637,7 @@ function pickSmart(pool, n, opts) {
 }
 
 /* ==========================================================================
-   5. RICH CONTENT SANITIZER & RENDERER
+   5. RICH CONTENT SANITIZER & RENDERER (SVG, TABLES, WEBP, PREMIS, LJK)
    ========================================================================== */
 var app = document.getElementById("app");
 var RICH_TAGS = { svg: 1, g: 1, polygon: 1, rect: 1, circle: 1, ellipse: 1, line: 1, polyline: 1, path: 1, defs: 1, use: 1, text: 1, div: 1, span: 1, b: 1, strong: 1, i: 1, em: 1, br: 1, p: 1, table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1 };
@@ -906,17 +843,19 @@ function previewText(t) {
 }
 
 /* ==========================================================================
-   6. DIALOGS (WITH FOCUS RESTORE), LIGHTBOX, TOAST, THEME & NAVIGATION
+   6. DIALOGS (WCAG FOCUS RESTORE), LIGHTBOX, TOAST, THEME & NAVIGATION
    ========================================================================== */
 var sheetDlg = document.getElementById("sheetDlg");
 var sheetBox = document.getElementById("sheetBox");
 var lightboxDlg = document.getElementById("lightboxDlg");
 var lbBox = document.getElementById("lbBox");
+var cmdLensDlg = document.getElementById("cmdLensDlg");
 var toastTimer = null;
 var lastFocusBeforeDlg = null;
 
 function toast(msg) {
   var el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
   if (toastTimer) clearTimeout(toastTimer);
@@ -934,10 +873,11 @@ function restoreDlgFocus() {
     try { el.focus({ preventScroll: true }); } catch (e) {}
   }
 }
-sheetDlg.addEventListener("close", restoreDlgFocus);
-lightboxDlg.addEventListener("close", restoreDlgFocus);
+if (sheetDlg) sheetDlg.addEventListener("close", restoreDlgFocus);
+if (lightboxDlg) lightboxDlg.addEventListener("close", restoreDlgFocus);
 
 function openSheet(title, bodyHtml) {
+  if (!sheetDlg || !sheetBox) return;
   if (!sheetDlg.open) lastFocusBeforeDlg = document.activeElement;
   sheetBox.innerHTML =
     '<div class="sheet-head"><h2 id="sheetTitle">' + esc(title) +
@@ -948,12 +888,13 @@ function openSheet(title, bodyHtml) {
   }
 }
 function closeSheet() {
-  if (sheetDlg.open) {
+  if (sheetDlg && sheetDlg.open) {
     if (typeof sheetDlg.close === "function") sheetDlg.close();
     else { sheetDlg.removeAttribute("open"); restoreDlgFocus(); }
   }
 }
 function openImgLightbox(src, alt) {
+  if (!lightboxDlg || !lbBox) return;
   if (!lightboxDlg.open) lastFocusBeforeDlg = document.activeElement;
   lbBox.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(alt || "Gambar") + '">';
   if (!lightboxDlg.open) {
@@ -962,27 +903,29 @@ function openImgLightbox(src, alt) {
   }
 }
 function closeLightbox() {
-  if (lightboxDlg.open) {
+  if (lightboxDlg && lightboxDlg.open) {
     if (typeof lightboxDlg.close === "function") lightboxDlg.close();
     else { lightboxDlg.removeAttribute("open"); restoreDlgFocus(); }
   }
 }
 if (!("closedBy" in HTMLDialogElement.prototype)) {
-  [sheetDlg, lightboxDlg].forEach(function (dlg) {
+  [sheetDlg, lightboxDlg, cmdLensDlg].forEach(function (dlg) {
+    if (!dlg) return;
     var downOut = false;
     function isOut(e) { var r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }
     dlg.addEventListener("pointerdown", function (e) { downOut = isOut(e); });
-    dlg.addEventListener("pointerup", function (e) { if (downOut && isOut(e)) dlg.close(); });
+    dlg.addEventListener("pointerup", function (e) { if (downOut && isOut(e) && dlg.open) dlg.close(); });
   });
 }
 
+/* 3 Adaptive Future Optical Themes (WCAG AA >= 5.19:1) */
 var THEME = document.documentElement.getAttribute("data-theme") || "terang";
 var FS_IDX = parseInt(document.documentElement.getAttribute("data-fscale") || "1", 10);
 if (!(FS_IDX >= 0 && FS_IDX <= 3)) FS_IDX = 1;
 var THEME_META = {
-  terang: { label: "Terang", color: "#F6F4EF", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' },
-  sepia: { label: "Sepia", color: "#EFE5D2", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg>' },
-  gelap: { label: "Gelap", color: "#0E0E11", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>' }
+  terang: { label: "Terang", color: "#F5F4F0", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' },
+  sepia:  { label: "Sepia",  color: "#EFE6D5", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/></svg>' },
+  gelap:  { label: "Gelap",  color: "#08090A", ico: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>' }
 };
 function setTheme(t) {
   if (!THEME_META[t]) return;
@@ -992,13 +935,17 @@ function setTheme(t) {
   root.setAttribute("data-theme", t);
   root.style.colorScheme = t === "gelap" ? "dark" : "light";
   void root.offsetWidth;
-  requestAnimationFrame(function () { root.classList.remove("theme-switching"); });
+  requestAnimationFrame(function () {
+    root.classList.remove("theme-switching");
+    spRefreshTheme();
+  });
   var m = document.getElementById("metaThemeColor");
   if (m) m.setAttribute("content", THEME_META[t].color);
   try { localStorage.setItem("lolosin.theme", t); } catch (e) {}
   if (window.LolosinAndroid && typeof window.LolosinAndroid.setTheme === "function") {
     try { window.LolosinAndroid.setTheme(t, THEME_META[t].color); } catch (e) {}
   }
+  spRefreshTheme();
   syncThemeUI();
 }
 function cycleTheme() { var order = ["terang", "sepia", "gelap"]; setTheme(order[(order.indexOf(THEME) + 1) % order.length]); }
@@ -1007,6 +954,8 @@ function syncThemeUI() {
   var qi = document.getElementById("themeQuickIco"), ql = document.getElementById("themeQuickLbl");
   if (qi) qi.innerHTML = tm.ico;
   if (ql) ql.textContent = tm.label;
+  var stBtn = document.getElementById("sessThemeBtn");
+  if (stBtn) stBtn.innerHTML = tm.ico;
   document.querySelectorAll("[data-tbtn]").forEach(function (b) {
     var on = b.getAttribute("data-tbtn") === THEME;
     b.classList.toggle("on", on);
@@ -1038,13 +987,14 @@ function syncFsUI() {
   });
 }
 function openDisplaySettings() {
-  openSheet("Tampilan",
+  openSheet("Tampilan Optik",
     '<div><span class="flabel">Tema baca</span>' + themeSegHTML() + "</div>" +
     '<div style="margin-top:.95rem"><span class="flabel">Ukuran teks soal</span>' + fsCtlHTML() + "</div>" +
     '<div style="margin-top:1.15rem"><button type="button" class="btn brand block" onclick="closeSheet()">Selesai</button></div>');
   syncThemeUI();
 }
 
+/* Native Popover Menu + Fallback */
 var navMenu = document.getElementById("nav-menu");
 var navToggle = document.getElementById("navToggle");
 var hasPopoverApi = !!(navMenu && typeof navMenu.hidePopover === "function");
@@ -1073,18 +1023,19 @@ function closeNavPopover() {
 }
 
 var ROUTE = "home";
-var ROUTE_TITLES = { home: "Beranda", latihan: "Latihan", tryout: "Try Out SKD", materi: "Rumus & Materi", bahas: "Pembahasan", stats: "Statistik" };
+var ROUTE_TITLES = { home: "Beranda", latihan: "Latihan", tryout: "Try Out CAT", materi: "Rumus & Materi", bahas: "Pembahasan", stats: "Statistik" };
+
 function syncNavPills(instant) {
-  var topNav = document.getElementById("topNav"), topPill = document.getElementById("topNavPill");
-  if (topNav && topPill) syncSpringPill(topNav, topPill, topNav.querySelector('button[data-nav="' + ROUTE + '"]'), instant);
-  var botNav = document.getElementById("botNavIn"), botPill = document.getElementById("botNavPill");
-  if (botNav && botPill) syncSpringPill(botNav, botPill, botNav.querySelector('button[data-nav="' + ROUTE + '"]'), instant);
+  spSyncNavPills(ROUTE, instant);
 }
-window.addEventListener("resize", function () { syncNavPills(true); hydrateSegPills(true); });
+window.addEventListener("resize", function () {
+  syncNavPills(true);
+  spHydrateSegPills(true);
+});
 
 function setNav(instant) {
   document.querySelectorAll("[data-nav]").forEach(function (b) {
-    if (b.tagName === "BUTTON") {
+    if (b.tagName === "BUTTON" && !b.classList.contains("brand")) {
       var on = b.getAttribute("data-nav") === ROUTE;
       b.classList.toggle("on", on);
       if (on) b.setAttribute("aria-current", "page");
@@ -1094,7 +1045,21 @@ function setNav(instant) {
   syncNavPills(instant);
   if (!SES) document.title = (ROUTE_TITLES[ROUTE] || "Beranda") + " — Lolosin";
 }
-function setFocus(on) { document.body.classList.toggle("in-session", !!on); }
+
+function setFocus(on) {
+  var active = !!on;
+  document.body.classList.toggle("in-session", active);
+  if (!active) {
+    spSetIslandMode("nav");
+    var sessSlot = document.getElementById("islandSessionSlot");
+    var rail = document.getElementById("islandProgressRail");
+    if (sessSlot) sessSlot.innerHTML = "";
+    if (rail) rail.innerHTML = "";
+    requestAnimationFrame(function () { syncNavPills(true); });
+  } else {
+    spSetIslandMode("session");
+  }
+}
 
 document.querySelectorAll("[data-nav]").forEach(function (b) {
   b.addEventListener("click", function (e) {
@@ -1114,13 +1079,16 @@ document.querySelectorAll("[data-nav]").forEach(function (b) {
   });
 });
 
+/* Android WebView Back Priority: Lightbox -> Command Lens -> Sheet -> Session -> Home -> Exit */
 window.__lolosinBack = function () {
-  if (lightboxDlg.open) { closeLightbox(); return "handled"; }
-  if (sheetDlg.open) { closeSheet(); return "handled"; }
+  if (lightboxDlg && lightboxDlg.open) { closeLightbox(); return "handled"; }
+  if (isCmdLensOpen()) { closeCmdLens(); return "handled"; }
+  if (sheetDlg && sheetDlg.open) { closeSheet(); return "handled"; }
   if (SES) { if (SES.kind === "exam") quitExam(); else quitSession(); return "handled"; }
   if (ROUTE !== "home") { go("home"); return "handled"; }
   return "exit";
 };
+
 window.addEventListener("beforeunload", function (e) { if (SES) { saveSession(); e.preventDefault(); e.returnValue = ""; } });
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "hidden" && SES) saveSession();
@@ -1133,8 +1101,9 @@ document.addEventListener("visibilitychange", function () {
 
 function go(route) {
   ROUTE = route;
-  setNav(false);
   setFocus(false);
+  setNav(false);
+  spAmbient("idle", { route: route });
   window.scrollTo(0, 0);
   if (route === "home") renderHome();
   else if (route === "materi") renderMateri();
@@ -1143,6 +1112,9 @@ function go(route) {
   else if (route === "bahas") withBank(renderBahasList, true);
   else if (route === "stats") withBank(renderStats, true);
   try { app.focus({ preventScroll: true }); } catch (e) {}
+  requestAnimationFrame(function () {
+    if (!SES && ROUTE === route) window.scrollTo(0, 0);
+  });
 }
 
 /* ==========================================================================
@@ -1158,6 +1130,8 @@ var ICONS = {
   search:   '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   materi:   '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
   bahas:    '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  stats:    '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  theme:    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   kopi:     '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
   arrow:    '<path d="m9 18 6-6-6-6"/>',
   grid:     '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
@@ -1181,33 +1155,419 @@ function rulerHTML(pct, tickPct, cls, label) {
   var safeTick = Math.max(10, Math.min(90, tickPct));
   return '<div class="ruler"><div class="bar' + (cls ? " " + cls : "") + '"><i style="width:' + safePct + '%"></i><span class="tick" style="left:' + tickPct + '%"></span></div><span class="rlab" style="left:' + safeTick + '%">' + esc(label) + "</span></div>";
 }
-
-function countUp(el, from, to, dur) {
-  if (!el) return;
-  if (prefersReducedMotion()) { el.textContent = fmtNum(to); return; }
-  var start = null, done = false;
-  function step(ts) {
-    if (!start) start = ts;
-    var p = Math.min(1, (ts - start) / dur);
-    var e = 1 - Math.pow(1 - p, 3);
-    el.textContent = fmtNum(Math.round(from + (to - from) * e));
-    if (p < 1) requestAnimationFrame(step);
-    else done = true;
+function tryoutSegmentsHTML(toDone) {
+  var total = BANK_META.tryoutCount || 10;
+  var doneSet = completedTryoutSet();
+  var out = '<div class="tryout-segments" aria-hidden="true">';
+  var nextMarked = false;
+  for (var i = 0; i < total; i++) {
+    var isDone = false;
+    if (tryoutPakets.length === total) {
+      isDone = !!doneSet[tryoutPakets[i]];
+    } else {
+      isDone = i < toDone;
+    }
+    var cls = "to-seg";
+    if (isDone) cls += " is-done";
+    else if (!nextMarked) { cls += " is-next"; nextMarked = true; }
+    out += '<span class="' + cls + '"></span>';
   }
-  requestAnimationFrame(step);
-  setTimeout(function () { if (!done) el.textContent = fmtNum(to); }, dur + 100);
+  return out + "</div>";
+}
+
+function runwayRowHTML(ic, title, desc, meta, fn, icCls, extraCls) {
+  return '<button type="button" class="runway-row' + (extraCls ? " " + extraCls : "") + '" data-specular onclick="' + fn + '">' +
+    '<span class="runway-ic' + (icCls ? " " + icCls : "") + '">' + ico(ic, 19) + "</span>" +
+    '<span class="runway-body"><span class="runway-title">' + esc(title) + '</span><span class="runway-desc">' + esc(desc) + "</span></span>" +
+    (meta ? '<span class="runway-meta num">' + meta + "</span>" : "") +
+    '<span class="m-chev">' + ico("arrow", 16) + "</span></button>";
 }
 
 /* ==========================================================================
-   8. BERANDA (HERO COMMAND BENTO + VISUAL PG GAUGES + SPOTLIGHT MODE DECK)
+   8. SPATIAL COMMAND LENS (Ctrl+K / '/' — INSTANT FUZZY JUMP)
+   ========================================================================== */
+var CMD_ITEMS = [];
+var CMD_QUERY = "";
+var CMD_RUN_LOCK = false;
+var CMD_PENDING_FN = null;
+var CMD_FALLBACK_IDX = 0;
+
+function fuzzySubseq(query, text) {
+  var qi = 0;
+  for (var i = 0; i < text.length && qi < query.length; i++) {
+    if (text.charCodeAt(i) === query.charCodeAt(qi)) qi++;
+  }
+  return qi === query.length;
+}
+
+function buildCommandCatalog() {
+  var items = [];
+  var due = dueReview().length;
+  var dailyDone = !!(S.daily[todayStr()] && S.daily[todayStr()].done);
+  var toDone = completedTryoutCount();
+
+  /* Group 1: Mode Cepat */
+  items.push({
+    id: "mode-kesiapan", group: "Mode Cepat", ico: "kesiapan",
+    title: "Tes Kesiapan SKD",
+    sub: "30 soal diagnostik · ±20 menit · petakan skor awal",
+    meta: "Diagnostik",
+    kw: "tes kesiapan diagnostik awal 30 soal passing grade pg",
+    run: function () { startKesiapan(); }
+  });
+  items.push({
+    id: "mode-cepat", group: "Mode Cepat", ico: "cepat",
+    title: "Latihan Cepat 10 Soal",
+    sub: "Campuran adaptif TWK, TIU & TKP dengan pembahasan instan",
+    meta: "±10 mnt",
+    kw: "latihan cepat adaptif kilat campuran",
+    run: function () { startCepat(10); }
+  });
+  items.push({
+    id: "mode-daily", group: "Mode Cepat", ico: "daily",
+    title: "Daily Challenge",
+    sub: dailyDone ? "Target harian hari ini sudah tuntas" : "10 soal harian · TWK, TIU & TKP",
+    meta: dailyDone ? "Selesai" : "Hari ini",
+    kw: "daily challenge harian tantangan",
+    run: function () { startDaily(); }
+  });
+  items.push({
+    id: "mode-review", group: "Mode Cepat", ico: "review",
+    title: "Utang Review (SRS)",
+    sub: due ? due + " soal salah jatuh tempo hari ini" : "Ulang soal salah hingga 2× benar berurutan",
+    meta: due ? due + " soal" : "SRS",
+    kw: "utang review srs salah ulang antrean",
+    run: function () { startReview(); }
+  });
+  items.push({
+    id: "mode-jelajah", group: "Mode Cepat", ico: "search",
+    title: "Jelajahi Bank Soal",
+    sub: "Cari kata kunci, saring paket, dan buka soal tersimpan",
+    meta: fmtNum(BANK_META.total) + " soal",
+    kw: "jelajahi bank soal cari filter bookmark simpanan",
+    run: function () { renderJelajah(); }
+  });
+
+  /* Group 2: Try Out CAT (10 Pakets) */
+  var doneSet = completedTryoutSet();
+  for (var t = 1; t <= BANK_META.tryoutCount; t++) {
+    (function (num) {
+      var pad = String(num).padStart(2, "0");
+      var pi = tryoutPakets.length >= num ? tryoutPakets[num - 1] : null;
+      var best = pi != null ? S.toBest[pi] : null;
+      var label = pi != null && PAKETS[pi] ? dispPaket(PAKETS[pi].replace(/^TRYOUT — /, "")) : ("Try Out Paket " + pad);
+      items.push({
+        id: "to-" + num, group: "Try Out CAT", ico: "tryout",
+        title: label,
+        sub: "110 soal · 100 menit · simulasi CAT resmi",
+        meta: best ? "Terbaik " + best : (pi != null && doneSet[pi] ? "Selesai" : "Paket " + pad),
+        kw: "tryout try out cat simulasi paket " + num + " " + pad + " to" + num + " to" + pad,
+        run: function () { startTryoutByNum(num); }
+      });
+    })(t);
+  }
+
+  /* Group 3: Drilling Topik (36 Topics when BANK loaded) */
+  if (BANK) {
+    BAG.forEach(function (bn, b) {
+      Object.keys(byTopic)
+        .filter(function (k) { return +k.split("|")[0] === b; })
+        .map(function (k) { return k.split("|")[1]; })
+        .sort()
+        .forEach(function (tp) {
+          var pool = playablePool(byTopic[b + "|" + tp] || []);
+          var m = mastery(b, tp);
+          items.push({
+            id: "drill-" + b + "-" + tp, group: "Drilling per Topik", ico: "drill",
+            title: tp,
+            sub: bn + " · " + fmtNum(pool.length) + " soal siap latih",
+            meta: m !== null ? m + "/100" : bn,
+            kw: "drilling topik latihan " + bn + " " + BAG_FULL[b] + " " + tp,
+            run: function () { showDrillSize(b, tp); }
+          });
+        });
+    });
+  }
+
+  /* Group 4: Rumus & Materi (68 Topics when MATERI_DATA loaded) */
+  if (MATERI_DATA && Array.isArray(MATERI_DATA.categories)) {
+    MATERI_DATA.categories.forEach(function (cat) {
+      (cat.groups || []).forEach(function (group) {
+        (group.topics || []).forEach(function (tp) {
+          items.push({
+            id: "mat-" + tp.id, group: "Rumus & Materi", ico: "materi",
+            title: tp.title,
+            sub: cat.id + " · " + group.name + " — " + String(tp.summary || "").slice(0, 74),
+            meta: cat.id,
+            kw: "rumus materi konsep " + cat.id + " " + group.name + " " + tp.title + " " + (tp.summary || ""),
+            run: function () { openMateriTopic(tp.id, cat.id); }
+          });
+        });
+      });
+    });
+  }
+
+  /* Group 5: Navigasi & Tampilan */
+  items.push({ id: "nav-home", group: "Navigasi & Tampilan", ico: "grid", title: "Beranda", sub: "Instrumen Passing Grade & aksi utama", meta: "Halaman", isPrimaryRoute: true, aliases: ["beranda", "home"], kw: "beranda home utama dashboard", run: function () { go("home"); } });
+  items.push({ id: "nav-latihan", group: "Navigasi & Tampilan", ico: "drill", title: "Latihan & Drilling", sub: "36 topik adaptif TWK, TIU & TKP", meta: "Halaman", isPrimaryRoute: true, aliases: ["latihan", "drilling"], kw: "latihan drilling topik", run: function () { go("latihan"); } });
+  items.push({ id: "nav-tryout", group: "Navigasi & Tampilan", ico: "tryout", title: "Try Out CAT", sub: toDone + "/" + BANK_META.tryoutCount + " paket simulasi selesai", meta: "Halaman", isPrimaryRoute: true, aliases: ["try out", "tryout", "try out cat", "cat"], kw: "tryout try out cat ujian simulasi", run: function () { go("tryout"); } });
+  items.push({ id: "nav-materi", group: "Navigasi & Tampilan", ico: "materi", title: "Rumus & Materi", sub: "68 ringkasan konsep, langkah & jebakan umum", meta: "Halaman", isPrimaryRoute: true, aliases: ["materi", "rumus", "rumus & materi"], kw: "rumus materi catatan rangkuman", run: function () { go("materi"); } });
+  items.push({ id: "nav-bahas", group: "Navigasi & Tampilan", ico: "bahas", title: "Pembahasan", sub: "Riwayat sesi & arsip pembahasan per topik", meta: "Halaman", isPrimaryRoute: true, aliases: ["pembahasan", "bahas"], kw: "pembahasan bahas riwayat arsip kunci", run: function () { go("bahas"); } });
+  items.push({ id: "nav-stats", group: "Navigasi & Tampilan", ico: "stats", title: "Statistik & Pengaturan", sub: "Analisis penguasaan, ekspor JSON & akun", meta: "Halaman", isPrimaryRoute: true, aliases: ["statistik", "pengaturan", "stats", "statistik & pengaturan"], kw: "statistik pengaturan settings ekspor impor reset akun", run: function () { go("stats"); } });
+
+  [["terang", "Tema Terang · Sunlit Alabaster"], ["gelap", "Tema Gelap · Obsidian Ceramic"], ["sepia", "Tema Sepia · Solar Paper"]].forEach(function (th) {
+    items.push({
+      id: "theme-" + th[0], group: "Navigasi & Tampilan", ico: "theme",
+      title: th[1],
+      sub: THEME === th[0] ? "Tema aktif saat ini" : "Ganti skema warna optik seketika",
+      meta: THEME === th[0] ? "Aktif" : "Tema",
+      kw: "tema theme tampilan warna " + th[0] + " " + th[1],
+      safeInSession: true,
+      run: function () { setTheme(th[0]); toast("Tema " + THEME_META[th[0]].label + " aktif."); }
+    });
+  });
+
+  return items;
+}
+
+function filterCommandCatalog(rawQuery) {
+  var catalog = buildCommandCatalog();
+  var q = String(rawQuery || "").trim().toLowerCase();
+  if (!q) {
+    /* Curated instant view when query is empty */
+    var out = [];
+    catalog.forEach(function (it) {
+      if (it.group === "Mode Cepat") out.push(it);
+    });
+    /* Top 2 Try Out packets (prefer next uncompleted) */
+    var toAdded = 0;
+    catalog.forEach(function (it) {
+      if (it.group === "Try Out CAT" && toAdded < 2) { out.push(it); toAdded++; }
+    });
+    /* Top 3 weakest Drilling topics if bank already loaded */
+    if (BANK) {
+      weakTopics().slice(0, 3).forEach(function (w) {
+        var found = catalog.filter(function (x) { return x.id === "drill-" + w.bag + "-" + w.topic; })[0];
+        if (found) out.push(found);
+      });
+    }
+    /* Key navigation & display */
+    catalog.forEach(function (it) {
+      if (it.group === "Navigasi & Tampilan") out.push(it);
+    });
+    return out;
+  }
+
+  var tokens = q.split(/\s+/).filter(Boolean);
+  var scored = [];
+  catalog.forEach(function (it) {
+    var tl = it.title.toLowerCase();
+    var hay = (it.title + " " + it.sub + " " + it.meta + " " + it.kw).toLowerCase();
+    var sc = 0;
+
+    if (it.isPrimaryRoute) {
+      var aliases = it.aliases || [];
+      var exactAlias = aliases.some(function (a) { return a === q; });
+      var prefixAlias = q.length >= 2 && aliases.some(function (a) { return a.indexOf(q) === 0; });
+      if (tl === q || exactAlias) sc += 220;
+      else if (tl.indexOf(q) === 0 || prefixAlias) sc += 170;
+      else if (tl.indexOf(q) >= 0) sc += 95;
+    } else {
+      if (tl === q) sc += 140;
+      else if (tl.indexOf(q) === 0) sc += 100;
+      else if (tl.indexOf(q) >= 0) sc += 72;
+    }
+
+    var allTokens = tokens.every(function (tk) { return hay.indexOf(tk) >= 0; });
+    if (allTokens) sc += 48;
+    else if (q.length >= 2 && fuzzySubseq(q.replace(/\s+/g, ""), tl.replace(/\s+/g, ""))) sc += 22;
+
+    if (sc > 0) scored.push({ item: it, score: sc });
+  });
+  scored.sort(function (a, b) { return b.score - a.score; });
+  return scored.slice(0, 32).map(function (s) { return s.item; });
+}
+
+function renderCommandResults(query) {
+  CMD_QUERY = query == null ? CMD_QUERY : String(query);
+  var container = document.getElementById("cmdResults");
+  if (!container) return;
+
+  var filtered = filterCommandCatalog(CMD_QUERY);
+  if (!filtered.length) {
+    CMD_ITEMS = [];
+    var loadingHint = (!BANK || !MATERI_DATA) ? " Sedang memuat indeks lengkap 36 topik & 68 materi…" : " Coba kata kunci seperti silogisme, Pancasila, Paket 01, atau tema gelap.";
+    container.innerHTML = '<div class="cmd-empty">Tidak ada hasil untuk <b>' + esc(CMD_QUERY) + "</b>." + loadingHint + "</div>";
+    return;
+  }
+
+  var groups = [], groupMap = {};
+  filtered.forEach(function (it) {
+    if (!groupMap[it.group]) { groupMap[it.group] = []; groups.push(it.group); }
+    groupMap[it.group].push(it);
+  });
+
+  /* Re-index CMD_ITEMS strictly in rendered DOM order so keyboard index == click index */
+  var ordered = [];
+  var html = "";
+  groups.forEach(function (gName) {
+    html += '<div class="cmd-group-label">' + esc(gName) + "</div>";
+    groupMap[gName].forEach(function (it) {
+      var idx = ordered.length;
+      ordered.push(it);
+      var active = idx === 0;
+      html += '<button type="button" class="cmd-item' + (active ? " is-active" : "") + '" role="option" aria-selected="' + active + '" data-cmd-idx="' + idx + '" onclick="runCommandByIdx(' + idx + ')">' +
+        '<span class="cmd-item-ico" aria-hidden="true">' + ico(it.ico, 17) + "</span>" +
+        '<span class="cmd-item-main"><span class="cmd-item-title">' + esc(it.title) + '</span><span class="cmd-item-sub">' + esc(it.sub) + "</span></span>" +
+        (it.meta ? '<span class="cmd-item-meta num">' + esc(it.meta) + "</span>" : "") +
+        "</button>";
+    });
+  });
+  CMD_ITEMS = ordered;
+
+  container.innerHTML = html;
+  CMD_FALLBACK_IDX = 0;
+  if (hasSp("setCommandActiveIndex")) {
+    try { sp().setCommandActiveIndex(0, true); } catch (e) {}
+  }
+}
+
+function runCommandByIdx(idx) {
+  if (CMD_RUN_LOCK) return;
+  var item = CMD_ITEMS[idx];
+  if (!item) return;
+  CMD_RUN_LOCK = true;
+  setTimeout(function () { CMD_RUN_LOCK = false; }, 140);
+
+  closeCmdLens({ skipRestore: true });
+  if (SES && !item.safeInSession) {
+    CMD_PENDING_FN = item.run;
+    openSheet("Sesi belum selesai",
+      '<p class="muted small">Kamu masih di tengah sesi <b>' + esc(SES.label) + "</b>. Simpan sesi ini sebelum membuka <b>" + esc(item.title) + "</b>?</p>" +
+      '<div class="grid" style="margin-top:.95rem">' +
+      '<button type="button" class="btn brand block" onclick="confirmPendingCommand()">Simpan sesi &amp; lanjutkan</button>' +
+      '<button type="button" class="btn ghost block" onclick="closeSheet()">Tetap di sesi</button></div>');
+    return;
+  }
+  try { item.run(); } catch (e) {}
+  if (!item.safeInSession && !SES) {
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { if (!SES) window.scrollTo(0, 0); });
+  }
+}
+
+function confirmPendingCommand() {
+  var fn = CMD_PENDING_FN;
+  CMD_PENDING_FN = null;
+  if (SES && SES.kind === "exam") recordExamQuestionTime();
+  saveSession();
+  SES = null;
+  stopTimer();
+  closeSheet();
+  if (typeof fn === "function") fn();
+}
+
+function onCmdLensOpen() {
+  if (lightboxDlg && lightboxDlg.open) closeLightbox();
+  if (sheetDlg && sheetDlg.open) closeSheet();
+  CMD_QUERY = "";
+  var inp = document.getElementById("cmdInput");
+  if (inp) inp.value = "";
+  renderCommandResults("");
+  /* Lazily warm bank & materi in background so all 36 topics & 68 materi become searchable */
+  if (!BANK) {
+    ensureBank().then(function () {
+      if (isCmdLensOpen()) renderCommandResults(CMD_QUERY);
+    }).catch(function () {});
+  }
+  if (!MATERI_DATA) {
+    loadMateri().then(function () {
+      if (isCmdLensOpen()) renderCommandResults(CMD_QUERY);
+    }).catch(function () {});
+  }
+}
+function onCmdLensQuery(q) {
+  renderCommandResults(q);
+}
+function onCmdLensSelect(btnEl) {
+  if (!btnEl) return;
+  var idx = parseInt(btnEl.getAttribute("data-cmd-idx"), 10);
+  if (!isNaN(idx)) runCommandByIdx(idx);
+}
+
+/* Fallback if spatial-engine.js failed to load */
+function openCmdLensFallback() {
+  if (!cmdLensDlg) return;
+  if (!cmdLensDlg.open) lastFocusBeforeDlg = document.activeElement;
+  onCmdLensOpen();
+  if (!cmdLensDlg.open) {
+    if (typeof cmdLensDlg.showModal === "function") cmdLensDlg.showModal();
+    else cmdLensDlg.setAttribute("open", "");
+  }
+  var inp = document.getElementById("cmdInput");
+  if (inp) try { inp.focus(); } catch (e) {}
+}
+function closeCmdLensFallback() {
+  if (cmdLensDlg && cmdLensDlg.open) {
+    if (typeof cmdLensDlg.close === "function") cmdLensDlg.close();
+    else { cmdLensDlg.removeAttribute("open"); restoreDlgFocus(); }
+  }
+}
+function bindCommandLensFallback() {
+  if (!cmdLensDlg) return;
+  cmdLensDlg.addEventListener("close", restoreDlgFocus);
+  var inp = document.getElementById("cmdInput");
+  if (inp) {
+    inp.addEventListener("input", function () { onCmdLensQuery(inp.value); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeCmdLensFallback();
+        return;
+      }
+      var btns = cmdLensDlg.querySelectorAll(".cmd-item");
+      if (!btns.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        CMD_FALLBACK_IDX = (CMD_FALLBACK_IDX + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
+        btns.forEach(function (b, i) {
+          var on = i === CMD_FALLBACK_IDX;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+          if (on) b.scrollIntoView({ block: "nearest" });
+        });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        onCmdLensSelect(btns[CMD_FALLBACK_IDX]);
+      }
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!(e.target && e.target.isContentEditable);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (isCmdLensOpen()) closeCmdLensFallback();
+      else if (!(sheetDlg && sheetDlg.open) && !(lightboxDlg && lightboxDlg.open)) openCmdLensFallback();
+    } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!(sheetDlg && sheetDlg.open) && !(lightboxDlg && lightboxDlg.open) && !isCmdLensOpen()) {
+        e.preventDefault();
+        openCmdLensFallback();
+      }
+    }
+  });
+}
+
+/* ==========================================================================
+   9. BERANDA — 2035 SPATIAL HORIZON COMMAND DECK + ORBITAL PG ASTROLABE
    ========================================================================== */
 function continueAction() {
   var due = dueReview();
   if (due.length) {
     return {
-      tag: "Prioritas hari ini",
       label: "Review " + due.length + " soal salah",
-      desc: "Jatuh tempo hari ini · lunas setelah 2 kali benar berurutan",
+      desc: "Jatuh tempo hari ini · otomatis lunas setelah 2 kali benar berurutan.",
       btn: "Mulai Review",
       fn: "startReview()",
       secBtn: "Latihan Cepat",
@@ -1216,10 +1576,9 @@ function continueAction() {
   }
   if (!S.est.TWK && !S.est.TIU && !S.est.TKP) {
     return {
-      tag: "Langkah pertama",
       label: "Tes Kesiapan SKD",
-      desc: "30 soal diagnostik (±20 menit) dari 5.760 bank soal untuk memetakan skor awal dan topik terlemahmu.",
-      btn: "Mulai Tes",
+      desc: "30 soal diagnostik (±20 menit) dari 5.760 bank soal untuk memetakan skor awal dan ambang batasmu.",
+      btn: "Mulai Tes Kesiapan",
       fn: "startKesiapan()",
       secBtn: "5 Soal Cepat",
       secFn: "startCepat(5)"
@@ -1228,7 +1587,6 @@ function continueAction() {
   var w = weakTopics();
   if (w.length) {
     return {
-      tag: "Topik terlemah",
       label: "Drilling " + w[0].topic,
       desc: BAG[w[0].bag] + " · penguasaan " + w[0].m + "/100 · sesi fokus 10 soal dengan pembahasan langsung.",
       btn: "Mulai Drilling",
@@ -1238,7 +1596,6 @@ function continueAction() {
     };
   }
   return {
-    tag: "Jaga ritme",
     label: "Latihan Cepat 10 Soal",
     desc: "Campuran adaptif TWK, TIU & TKP dengan pembahasan instan tiap nomor.",
     btn: "Mulai Latihan",
@@ -1248,41 +1605,53 @@ function continueAction() {
   };
 }
 
-function pgGaugeCard(b) {
-  var code = BAG[b], e = S.est[code], maxS = MAXS[code], pg = PG[code];
-  var barCls = code.toLowerCase();
-  var scoreTxt, pct = 0, statusHtml, warn = false;
-  if (!e) {
-    scoreTxt = '<span class="muted">—</span><span class="pg-sub"> /' + maxS + "</span>";
-    statusHtml = '<span class="pg-status quiet">Belum diukur</span>';
-  } else {
-    var score = Math.round(e.score);
-    var kurang = score >= pg ? 0 : Math.ceil((pg - score) / 5);
-    warn = kurang > 0;
-    pct = Math.min(100, Math.round((score / maxS) * 100));
-    var isDiag = e.from === "Tes Kesiapan";
-    var margin = isDiag ? Math.max(10, Math.round((score * 0.15) / 5) * 5) : 0;
-    var lo = Math.max(0, score - margin), hi = Math.min(maxS, score + margin);
-    scoreTxt = (isDiag ? lo + "–" + hi : String(score)) + '<span class="pg-sub"> /' + maxS + "</span>";
-    statusHtml = warn
-      ? '<span class="pg-status status-warn">−' + kurang + " soal lagi</span>"
-      : '<span class="pg-status status-ok">+' + (score - pg) + " aman</span>";
-  }
+function buildOrbitalData() {
+  var measured = 0, passed = 0, totalEst = 0;
+  var sections = BAG.map(function (code, b) {
+    var e = S.est[code];
+    var score = e ? Math.round(e.score) : null;
+    if (score !== null) {
+      measured++;
+      totalEst += score;
+      if (score >= PG[code]) passed++;
+    }
+    var bagWeak = weakTopics(b)[0] || null;
+    return {
+      idx: b,
+      code: code,
+      full: BAG_FULL[b],
+      score: score,
+      pg: PG[code],
+      max: MAXS[code],
+      count: BANK_META.bagCounts[b],
+      isDiag: !!(e && e.from === "Tes Kesiapan"),
+      weakTopic: bagWeak ? bagWeak.topic : null,
+      weakMastery: bagWeak ? bagWeak.m : null
+    };
+  });
+  return {
+    sections: sections,
+    measured: measured,
+    passed: passed,
+    totalEst: totalEst,
+    toDone: completedTryoutCount(),
+    toTotal: BANK_META.tryoutCount
+  };
+}
 
-  var bagWeak = weakTopics(b)[0];
-  var drillBtn = bagWeak
-    ? '<button type="button" class="pg-drill-link" onclick="startDrilling(' + b + ",'" + jsArg(bagWeak.topic) + '\',10)">Drilling</button>'
-    : '<button type="button" class="pg-drill-link" onclick="drillBag=' + b + ';S.drillBag=' + b + ';save();go(\'latihan\')">Latih ' + code + "</button>";
-
-  return (
-    '<section class="pg-card">' +
-    '<div class="pg-top"><div class="pg-title-group">' + bagChip(b) + '<span class="pg-full">' + BAG_FULL[b] + "</span></div>" +
-    '<span class="xs-txt quiet num pg-cnt">' + fmtNum(BANK_META.bagCounts[b]) + " soal</span></div>" +
-    '<div class="pg-score-row"><div class="pg-big">' + scoreTxt + "</div></div>" +
-    rulerHTML(pct, Math.round((pg / maxS) * 100), warn ? "warn" : barCls, "PG " + pg) +
-    '<div class="pg-foot">' + statusHtml + drillBtn + "</div>" +
-    "</section>"
-  );
+function mountOrbitalFallback(el, data) {
+  if (!el) return;
+  var h = '<div class="orbital-head"><h2 class="ct">Kalibrasi Passing Grade</h2><button type="button" class="btn ghost xs" onclick="go(\'stats\')">Statistik</button></div>' +
+    '<div class="orbital-sectors">' +
+    data.sections.map(function (sec) {
+      var warn = sec.score !== null && sec.score < sec.pg;
+      var status = sec.score === null ? "Belum diukur" : (warn ? "−" + Math.ceil((sec.pg - sec.score) / 5) + " soal lagi" : "+" + (sec.score - sec.pg) + " aman");
+      return '<button type="button" class="orbital-sector" data-orbital-idx="' + sec.idx + '" onclick="drillBag=' + sec.idx + ';S.drillBag=' + sec.idx + ';save();go(\'latihan\')">' +
+        bagChip(sec.idx) + '<span class="num"><b>' + (sec.score !== null ? sec.score : "—") + "</b> /" + sec.max + '</span><span class="xs-txt muted">' + esc(status) + "</span></button>";
+    }).join("") +
+    '</div><div class="orbital-foot"><span class="xs-txt muted">' + (data.measured ? "Skor proyeksi " + data.totalEst + "/550" : "Ukur skor awal lewat Tes Kesiapan") +
+    '</span><button type="button" class="btn soft xs" onclick="startKesiapan()">Tes Kesiapan</button></div>';
+  el.innerHTML = h;
 }
 
 function renderHome() {
@@ -1295,31 +1664,11 @@ function renderHome() {
   var dailyDone = !!(S.daily[todayStr()] && S.daily[todayStr()].done);
   var saves = loadSessionSaves();
 
-  /* Readiness ring stats: passing grade sections passed (0..3) or total score /550 */
-  var measured = 0, passed = 0, totalEst = 0;
-  BAG.forEach(function (code) {
-    if (S.est[code]) {
-      measured++;
-      var s = Math.round(S.est[code].score);
-      totalEst += s;
-      if (s >= PG[code]) passed++;
-    }
-  });
-  var circ = 2 * Math.PI * 26;
-  var ringPct = measured === 0 ? 0 : Math.max(0.08, Math.min(1, totalEst / 550));
-  var ringOffset = (circ * (1 - ringPct)).toFixed(1);
-  var ringLabel = measured === 0 ? "0/3" : (measured === 3 ? String(totalEst) : passed + "/3");
-  var ringTitle = measured === 0
-    ? "Posisi Passing Grade"
-    : (passed === 3 ? "Semua bagian di atas PG" : passed + " dari 3 bagian di atas PG");
-  var ringSub = measured === 0
-    ? "Ukur dulu lewat Tes Kesiapan atau Try Out"
-    : "Skor proyeksi " + totalEst + "/550 · " + toDone + "/" + BANK_META.tryoutCount + " Try Out";
-
   var h = '<div class="view-enter">';
 
+  /* 1. Pending Session Ribbon */
   if (saves.length && !SES) {
-    h += '<section class="card due" style="margin-bottom:1rem"><div class="pg-head"><h2 class="ct">Lanjutkan sesi tertunda</h2><span class="chip amber sm">' + saves.length + "</span></div>" +
+    h += '<section class="resume-ribbon" data-specular><div class="resume-head"><h2 class="ct">Lanjutkan sesi tertunda</h2><span class="chip amber sm num">' + saves.length + "</span></div>" +
       saves.map(function (sv) {
         return '<div class="trow stack-sm"><div><b>' + esc(sv.label) + '</b><div class="muted xs-txt">Soal ' + (sv.idx + 1) + "/" + sv.items.length + " · " + Object.keys(sv.picks || {}).length + " dijawab" +
           (sv.kind === "exam" ? ' · sisa <span class="num">' + fmtTime(sv.left || sv.dur) + "</span>" : "") +
@@ -1329,64 +1678,63 @@ function renderHome() {
       }).join("") + "</section>";
   }
 
-  /* Hero Command Bento */
-  h += '<section class="hero-bento">' +
-    '<div class="hero-copy">' +
-    '<div class="hero-meta-row"><span class="chip ok">' + esc(ca.tag) + '</span><span class="hero-date">' + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) + "</span></div>" +
-    "<h1>" + esc(ca.label) + "</h1>" +
-    '<p class="hero-desc">' + esc(ca.desc) + "</p>" +
-    '<div class="hero-acts">' +
+  /* 2. Spatial Command Stage (Frameless H1 Left + Tri-Axis Orbital PG Astrolabe Right) */
+  h += '<section class="horizon-stage">' +
+    '<div class="horizon-command">' +
+    '<h1 class="horizon-h1">' + esc(ca.label) + "</h1>" +
+    '<p class="horizon-desc">' + esc(ca.desc) + "</p>" +
+    '<div class="horizon-acts">' +
     '<button type="button" class="btn brand btn-magnetic" onclick="' + ca.fn + '"><span class="btn-inner">' + esc(ca.btn) + "</span></button>" +
     '<button type="button" class="btn ghost" onclick="' + ca.secFn + '">' + esc(ca.secBtn) + "</button>" +
-    "</div></div>" +
-    '<aside class="hero-pod" aria-label="Ringkasan kesiapan SKD">' +
-    '<div class="readiness-head">' +
-    '<div class="ring-wrap" aria-hidden="true">' +
-    '<svg class="ring-svg" viewBox="0 0 64 64"><circle class="ring-track" cx="32" cy="32" r="26"/><circle class="ring-fill' + (measured === 0 ? " is-empty" : (passed < 3 ? " warn" : "")) + '" cx="32" cy="32" r="26" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + ringOffset + '"/></svg>' +
-    '<span class="ring-val">' + ringLabel + "</span></div>" +
-    '<div class="readiness-meta"><span class="readiness-title">' + esc(ringTitle) + '</span><span class="readiness-sub">' + esc(ringSub) + "</span></div>" +
+    '<button type="button" class="horizon-cmd-hint" onclick="openCmdLens()" aria-label="Buka lensa pencarian cepat dengan Ctrl+K">Tekan <kbd>Ctrl K</kbd> untuk lompat cepat</button>' +
     "</div>" +
-    '<div class="pod-stats">' +
-    '<div class="pod-stat' + (due ? " warn" : "") + '"><span class="k">Review</span><span class="v">' + (due ? due : (upcoming ? upcoming + " bsk" : "0")) + "</span></div>" +
-    '<div class="pod-stat"><span class="k">Streak</span><span class="v">' + st + " hr</span></div>" +
-    '<div class="pod-stat"><span class="k">Terlatih</span><span class="v">' + fmtNum(totalDone) + "</span></div>" +
-    "</div></aside></section>";
+    '<dl class="telemetry-strip" aria-label="Ringkasan progres">' +
+    '<div class="tele-cell' + (due ? " is-warn" : "") + '"><dt>Review</dt><dd class="num">' + (due ? due : (upcoming ? upcoming + " bsk" : "0")) + "</dd></div>" +
+    '<div class="tele-cell"><dt>Streak</dt><dd class="num">' + st + " hr</dd></div>" +
+    '<div class="tele-cell"><dt>Terlatih</dt><dd class="num">' + fmtNum(totalDone) + '<span class="tele-sub"> /' + fmtNum(BANK_META.total) + "</span></dd></div>" +
+    '<div class="tele-cell"><dt>Try Out</dt><dd class="num">' + toDone + '<span class="tele-sub"> /' + BANK_META.tryoutCount + "</span></dd></div>" +
+    "</dl></div>" +
+    '<div class="horizon-instrument"><section class="orbital-deck" id="orbitalPG" aria-label="Instrumen Passing Grade SKD" data-specular></section></div>' +
+    "</section>";
 
-  /* Passing Grade SKD Visual Deck */
-  h += '<div class="sec-head"><h2>Passing Grade SKD</h2><button type="button" class="btn ghost xs" onclick="go(\'stats\')">Statistik</button></div>' +
-    '<div class="pg-deck">' + pgGaugeCard(0) + pgGaugeCard(1) + pgGaugeCard(2) + "</div>";
+  /* 3. Horizon Dual Channels (Try Out 10-Segment Rail + Daily/Review Rhythm Pulse) */
+  var revDesc = due ? due + " soal jatuh tempo hari ini" : (upcoming ? upcoming + " soal terjadwal besok" : "Antrean bersih · 2× benar lunas");
+  var nextToPad = String(Math.min(BANK_META.tryoutCount, toDone + 1)).padStart(2, "0");
 
-  /* Curated Mode Latihan Bento */
-  var revDesc = due ? due + " soal jatuh tempo hari ini" : (upcoming ? upcoming + " terjadwal besok" : "Antrean bersih · SRS 2× benar");
-  h += '<div class="sec-head"><h2>Mode Latihan</h2><button type="button" class="btn ghost xs" onclick="go(\'bahas\')">Pembahasan</button></div>' +
-    '<div class="spotlight-grid">' +
-    '<button type="button" class="mode-spot ' + (dailyDone ? "is-brand" : "is-amber") + '" onclick="' + (dailyDone ? "toast('Daily Challenge hari ini sudah selesai.')" : "startDaily()") + '">' +
-    '<span class="mode-ic ' + (dailyDone ? "brand" : "amber") + '">' + ico("daily", 21) + "</span>" +
-    '<span class="m-body"><span class="m-title">Daily Challenge ' + (dailyDone ? '<span class="chip ok sm">Selesai</span>' : '<span class="chip amber sm">Hari ini</span>') + '</span><span class="m-desc">' + (dailyDone ? "Target harian hari ini tuntas" : "10 soal acak harian · TWK, TIU & TKP") + "</span></span>" +
-    '<span class="m-chev">' + ico("arrow", 18) + "</span></button>" +
+  h += '<section class="channel-pair" aria-label="Kanal utama latihan">' +
+    '<button type="button" class="channel-plate is-tryout" data-specular onclick="go(\'tryout\')">' +
+    '<div class="channel-top"><span class="channel-title">Try Out CAT Resmi</span><span class="chip sm num">' + toDone + "/" + BANK_META.tryoutCount + " paket</span></div>" +
+    '<p class="channel-sub">110 soal · 100 menit · TWK 65 · TIU 80 · TKP 166</p>' +
+    tryoutSegmentsHTML(toDone) +
+    '<div class="channel-foot"><span class="channel-cta">' + (toDone < BANK_META.tryoutCount ? "Lanjut Paket " + nextToPad : "Ulangi Simulasi") + '</span><span class="m-chev">' + ico("arrow", 17) + "</span></div>" +
+    "</button>" +
 
-    '<button type="button" class="mode-spot is-brand" onclick="go(\'tryout\')">' +
-    '<span class="mode-ic brand">' + ico("tryout", 21) + "</span>" +
-    '<span class="m-body"><span class="m-title">Try Out CAT <span class="chip sm num">' + toDone + "/" + BANK_META.tryoutCount + ' paket</span></span><span class="m-desc">Simulasi penuh 110 soal · 100 menit · skor PG otomatis</span></span>' +
-    '<span class="m-chev">' + ico("arrow", 18) + "</span></button>" +
-    "</div>";
+    '<div class="channel-plate is-rhythm" data-specular>' +
+    '<button type="button" class="rhythm-row' + (dailyDone ? " is-done" : " is-active") + '" onclick="' + (dailyDone ? "toast('Daily Challenge hari ini sudah selesai.')" : "startDaily()") + '">' +
+    '<span class="rhythm-ic ' + (dailyDone ? "brand" : "amber") + '">' + ico("daily", 19) + "</span>" +
+    '<span class="rhythm-body"><span class="rhythm-title">Daily Challenge ' + (dailyDone ? '<span class="chip ok sm">Selesai</span>' : '<span class="chip amber sm">Hari ini</span>') + '</span><span class="rhythm-desc">' + (dailyDone ? "Target harian hari ini tuntas" : "10 soal harian · TWK, TIU & TKP") + "</span></span>" +
+    '<span class="m-chev">' + ico("arrow", 16) + "</span></button>" +
 
-  function toolTile(ic, title, desc, fn, icCls, extraCls, badge) {
-    return '<button type="button" class="mode-tile' + (extraCls ? " " + extraCls : "") + '" onclick="' + fn + '">' +
-      '<span class="mode-ic' + (icCls ? " " + icCls : "") + '">' + ico(ic, 20) + "</span>" +
-      '<span class="m-body"><span class="m-title">' + esc(title) + (badge ? " " + badge : "") + '</span><span class="m-desc">' + esc(desc) + "</span></span>" +
-      '<span class="m-chev">' + ico("arrow", 17) + "</span></button>";
-  }
+    '<button type="button" class="rhythm-row' + (due ? " is-due" : "") + '" onclick="startReview()">' +
+    '<span class="rhythm-ic ' + (due ? "amber" : "") + '">' + ico("review", 19) + "</span>" +
+    '<span class="rhythm-body"><span class="rhythm-title">Utang Review (SRS) ' + (due ? '<span class="chip amber sm num">' + due + "</span>" : "") + '</span><span class="rhythm-desc">' + esc(revDesc) + "</span></span>" +
+    '<span class="m-chev">' + ico("arrow", 16) + "</span></button>" +
+    "</div></section>";
 
-  h += '<div class="mode-grid">' +
-    toolTile("drill", "Drilling per Topik", "Fokus 1 tipe soal · 36 topik", "go('latihan')", "brand", "", "") +
-    toolTile("cepat", "Latihan Cepat", "5–50 soal adaptif instan", "showCepat()", "", "", "") +
-    toolTile("review", "Utang Review", revDesc, "startReview()", due ? "amber" : "", due ? "is-due" : "", due ? '<span class="chip amber sm">' + due + "</span>" : "") +
-    toolTile("kesiapan", "Tes Kesiapan", "30 soal · ±20 menit · diagnostik", "startKesiapan()", "", "", "") +
-    toolTile("search", "Jelajahi Bank Soal", "Cari & simpan dari " + fmtNum(BANK_META.total) + " soal", "renderJelajah()", "", "", "") +
-    toolTile("materi", "Rumus & Materi", "Konsep inti, langkah & jebakan umum", "go('materi')", "brand", "", "") +
-    "</div>";
+  /* 4. Precision Instrument Runway */
+  var totalTopics = BANK_META.topicCounts[0] + BANK_META.topicCounts[1] + BANK_META.topicCounts[2];
+  h += '<section class="runway-section">' +
+    '<div class="sec-head"><h2>Instrumen Latihan &amp; Referensi</h2><button type="button" class="btn ghost xs" onclick="openCmdLens()">Lensa Cepat (Ctrl+K)</button></div>' +
+    '<div class="runway-list">' +
+    runwayRowHTML("drill", "Drilling per Topik", "Fokus satu tipe soal sampai penguasaan di atas 80/100", totalTopics + " topik", "go('latihan')", "brand", "") +
+    runwayRowHTML("cepat", "Latihan Cepat", "Campuran adaptif memprioritaskan review dan topik lemah", "5–50 soal", "showCepat()", "", "") +
+    runwayRowHTML("kesiapan", "Tes Kesiapan", "Diagnostik awal memetakan skor dan ambang batas SKD", "30 soal · 20 mnt", "startKesiapan()", "", "") +
+    runwayRowHTML("search", "Jelajahi Bank Soal", "Cari kata kunci, saring paket, dan simpan soal penting", fmtNum(BANK_META.total) + " soal", "renderJelajah()", "", "") +
+    runwayRowHTML("materi", "Rumus & Materi", "Konsep inti, langkah pengerjaan, dan jebakan umum", BANK_META.materiCount + " topik", "go('materi')", "brand", "") +
+    runwayRowHTML("bahas", "Pembahasan & Arsip", "Tinjau riwayat sesi serta kunci lengkap per topik", "Riwayat & Arsip", "go('bahas')", "", "") +
+    "</div></section>";
 
+  /* 5. Architectural Footer */
   var signed = typeof FB !== "undefined" && FB && FB.user;
   h += '<footer class="dash-foot">' +
     '<div class="frow">' +
@@ -1400,7 +1748,31 @@ function renderHome() {
     "</footer></div>";
 
   app.innerHTML = h;
-  bindMagneticButtons();
+
+  /* Mount Interactive Tri-Axis Orbital Passing Grade Astrolabe */
+  var orbEl = document.getElementById("orbitalPG");
+  var orbData = buildOrbitalData();
+  if (orbEl) {
+    if (hasSp("mountOrbitalPG")) {
+      try {
+        sp().mountOrbitalPG(orbEl, orbData, {
+          onDrill: function (bagIdx, weakTopic) {
+            if (weakTopic) startDrilling(bagIdx, weakTopic, 10);
+            else {
+              drillBag = bagIdx;
+              S.drillBag = bagIdx;
+              save();
+              go("latihan");
+            }
+          },
+          onStartDiag: function () { startKesiapan(); }
+        });
+      } catch (e) { mountOrbitalFallback(orbEl, orbData); }
+    } else {
+      mountOrbitalFallback(orbEl, orbData);
+    }
+  }
+  spAttachInteractions(app);
 }
 
 function showCepat() {
@@ -1414,7 +1786,7 @@ function showCepat() {
 }
 
 /* ==========================================================================
-   9. RUMUS & MATERI (DESKTOP SPLIT INSPECTOR + MOBILE EXPAND)
+   10. RUMUS & MATERI (SPLIT OPTICAL LENS + MOBILE ACCORDION)
    ========================================================================== */
 var MATERI_DATA = null, MATERI_PROMISE = null, MATERI_CAT = "SEMUA", MATERI_Q = "", MATERI_OPEN = null;
 function loadMateri() {
@@ -1422,7 +1794,14 @@ function loadMateri() {
   if (MATERI_PROMISE) return MATERI_PROMISE;
   MATERI_PROMISE = fetch("assets/materi.json")
     .then(function (r) { if (!r.ok) throw new Error("materi"); return r.json(); })
-    .then(function (data) { if (!data || !Array.isArray(data.categories)) throw new Error("materi"); MATERI_DATA = data; return data; })
+    .then(function (data) {
+      if (!data || !Array.isArray(data.categories)) throw new Error("materi");
+      MATERI_DATA = data;
+      var cnt = 0;
+      data.categories.forEach(function (c) { (c.groups || []).forEach(function (g) { cnt += (g.topics || []).length; }); });
+      if (cnt > 0) BANK_META.materiCount = cnt;
+      return data;
+    })
     .catch(function (err) { MATERI_PROMISE = null; throw err; });
   return MATERI_PROMISE;
 }
@@ -1432,6 +1811,23 @@ function selectMateri(id) {
   var isDesktop = window.matchMedia && window.matchMedia("(min-width: 58rem)").matches;
   MATERI_OPEN = (!isDesktop && MATERI_OPEN === id) ? null : id;
   updateMateriList();
+}
+function openMateriTopic(topicId, catId) {
+  MATERI_CAT = "SEMUA";
+  MATERI_Q = "";
+  MATERI_OPEN = topicId;
+  ROUTE = "materi";
+  setFocus(false);
+  setNav(false);
+  spAmbient("idle", { route: "materi" });
+  renderMateri();
+  loadMateri().then(function () {
+    if (ROUTE !== "materi") return;
+    MATERI_OPEN = topicId;
+    updateMateriList();
+    var btn = document.querySelector('[data-materi-id="' + topicId + '"]');
+    if (btn) btn.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+  }).catch(function () {});
 }
 function materiMatches(cat, group, topic) {
   if (MATERI_CAT !== "SEMUA" && MATERI_CAT !== cat.id) return false;
@@ -1449,7 +1845,7 @@ function materiDetailHTML(topic, catId) {
     '<section class="materi-block"><h3>Cara mengerjakan</h3>' + list(topic.steps) + "</section>" +
     '<section class="materi-note"><h3>Jebakan umum</h3>' + list(topic.traps) + "</section>" +
     (topic.example ? '<div class="materi-example"><b>Contoh:</b> ' + esc(topic.example.replace(/^Contoh:\s*/, "")) + "</div>" : "") +
-    (bagIdx >= 0 ? '<div style="margin-top:1rem"><button type="button" class="btn soft sm" onclick="drillBag=' + bagIdx + ';S.drillBag=' + bagIdx + ';save();go(\'latihan\')">Buka Drilling ' + catId + "</button></div>" : "");
+    (bagIdx >= 0 ? '<div style="margin-top:1rem"><button type="button" class="btn soft sm" onclick="drillBag=' + bagIdx + ';S.drillBag=' + bagIdx + ';save();go(\'latihan\')">Buka Drilling ' + esc(catId) + "</button></div>" : "");
 }
 function materiWorkspaceHTML() {
   if (!MATERI_DATA) return '<div class="bank-loading-bar" role="status">Memuat Rumus &amp; Materi…</div>';
@@ -1473,7 +1869,7 @@ function materiWorkspaceHTML() {
       topics.forEach(function (topic) {
         var open = MATERI_OPEN === topic.id;
         listHtml += '<article class="materi-topic' + (open ? " open" : "") + '">' +
-          '<button type="button" class="materi-head" aria-expanded="' + open + '" onclick="selectMateri(\'' + jsArg(topic.id) + '\')">' +
+          '<button type="button" class="materi-head" data-materi-id="' + esc(topic.id) + '" aria-expanded="' + open + '" onclick="selectMateri(\'' + jsArg(topic.id) + '\')">' +
           '<span class="materi-head-main"><span class="materi-title">' + esc(topic.title) + '</span><span class="materi-summary">' + esc(topic.summary) + "</span></span>" +
           '<svg class="materi-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
           "</button>" + (open ? '<div class="materi-detail-inline">' + materiDetailHTML(topic, cat.id) + "</div>" : "") + "</article>";
@@ -1483,12 +1879,15 @@ function materiWorkspaceHTML() {
   });
 
   var inspectorHtml = active
-    ? '<aside class="inspector-pane materi-inspector-desk" aria-label="Detail materi terpilih"><div class="pg-head"><h2>' + esc(active.topic.title) + '</h2><span class="chip bag-' + esc(active.cat.id) + '">' + esc(active.cat.id) + '</span></div><p class="muted small" style="margin-bottom:.75rem">' + esc(active.topic.summary) + "</p>" + materiDetailHTML(active.topic, active.cat.id) + "</aside>"
-    : '<aside class="inspector-pane materi-inspector-desk"><p class="muted small">Pilih salah satu topik di kiri untuk membaca ringkasan rumus, langkah kerja, dan jebakan umumnya.</p></aside>';
+    ? '<aside class="inspector-pane materi-inspector-desk" data-specular aria-label="Detail materi terpilih"><div class="pg-head"><h2>' + esc(active.topic.title) + '</h2><span class="chip bag-' + esc(active.cat.id) + '">' + esc(active.cat.id) + '</span></div><p class="muted small" style="margin-bottom:.75rem">' + esc(active.topic.summary) + "</p>" + materiDetailHTML(active.topic, active.cat.id) + "</aside>"
+    : '<aside class="inspector-pane materi-inspector-desk" data-specular><p class="muted small">Pilih salah satu topik di kiri untuk membaca ringkasan rumus, langkah kerja, dan jebakan umumnya.</p></aside>';
 
   return '<p class="xs-txt muted" aria-live="polite" style="margin:0 0 .75rem">' + visible.length + ' topik ditampilkan</p><div class="split-workspace"><div>' + listHtml + "</div>" + inspectorHtml + "</div>";
 }
-function updateMateriList() { var el = document.getElementById("materiList"); if (el) el.innerHTML = materiWorkspaceHTML(); }
+function updateMateriList() {
+  var el = document.getElementById("materiList");
+  if (el) { el.innerHTML = materiWorkspaceHTML(); spAttachInteractions(el); }
+}
 function renderMateri() {
   var cats = [["SEMUA", "Semua"], ["TIU", "TIU"], ["TWK", "TWK"], ["TKP", "TKP"]];
   var h = '<div class="view-enter"><h1>Rumus &amp; Materi</h1>' +
@@ -1500,7 +1899,8 @@ function renderMateri() {
       return '<button type="button" class="' + (MATERI_CAT === c[0] ? "on" : "") + '" aria-pressed="' + (MATERI_CAT === c[0]) + '" onclick="setMateriCat(\'' + c[0] + '\')">' + c[1] + "</button>";
     }).join("") + '</div></div><div id="materiList">' + materiWorkspaceHTML() + "</div></div>";
   app.innerHTML = h;
-  hydrateSegPills(false);
+  spHydrateSegPills(false);
+  spAttachInteractions(app);
   if (!MATERI_DATA) {
     loadMateri().then(function () { if (ROUTE === "materi") updateMateriList(); })
       .catch(function () {
@@ -1512,13 +1912,13 @@ function renderMateri() {
 }
 
 /* ==========================================================================
-   10. LATIHAN HUB & DRILLING CARDS
+   11. LATIHAN & DRILLING (MASTERY RUNWAY + COMPACT QUICK MODES)
    ========================================================================== */
 var drillBag = 0;
 function renderLatihan() {
   if (S.drillBag != null && drillBag === 0) drillBag = S.drillBag;
   var due = dueReview().length, upc = upcomingReview().length;
-  var h = '<div class="view-enter"><h1>Latihan & Drilling</h1><p class="muted small">Fokus drilling satu topik hingga penguasaan di atas 80/100, atau pilih mode cepat di bawah.</p>';
+  var h = '<div class="view-enter"><h1>Latihan &amp; Drilling</h1><p class="muted small">Target penguasaan ≥ 80/100 per topik sebelum masuk simulasi penuh.</p>';
 
   h += '<div class="sec-head" style="margin-top:1.1rem"><h2>Drilling per Topik</h2>' +
     '<div class="seg" data-spring-seg role="group" aria-label="Pilih bagian drilling"><span class="seg-pill" aria-hidden="true"></span>' +
@@ -1539,40 +1939,37 @@ function renderLatihan() {
     var pool = playablePool(byTopic[drillBag + "|" + tp] || []);
     var m = mastery(drillBag, tp);
     var badge = m === null ? "" : (m >= 80 ? '<span class="chip ok sm num">' + m + "/100</span>" : '<span class="chip amber sm num">' + m + "/100</span>");
-    h += '<div class="topic-card"><div class="topic-meta"><div class="topic-top"><b>' + esc(tp) + '</b> <span class="muted xs-txt num">' + fmtNum(pool.length) + " soal</span> " + badge + "</div>" +
+    h += '<div class="topic-card" data-specular><div class="topic-meta"><div class="topic-top"><b>' + esc(tp) + '</b> <span class="muted xs-txt num">' + fmtNum(pool.length) + " soal</span> " + badge + "</div>" +
       (m !== null ? '<div class="bar' + (m < 80 ? " warn" : "") + '" style="margin:.48rem 0 0;max-width:14rem"><i style="width:' + m + '%"></i><span class="tick" style="left:80%"></span></div>' : "") +
       '</div><button type="button" class="btn ' + (m !== null && m < 80 ? "brand" : "soft") + ' xs" onclick="showDrillSize(' + drillBag + ",'" + jsArg(tp) + '\')">Latih</button></div>';
   });
   h += "</div>";
 
-  function quickTile(ic, title, desc, fn, icCls, extraCls, badge) {
-    return '<button type="button" class="mode-tile' + (extraCls ? " " + extraCls : "") + '" onclick="' + fn + '">' +
-      '<span class="mode-ic' + (icCls ? " " + icCls : "") + '">' + ico(ic, 19) + "</span>" +
-      '<span class="m-body"><span class="m-title">' + esc(title) + (badge ? " " + badge : "") + '</span><span class="m-desc">' + esc(desc) + "</span></span>" +
-      '<span class="m-chev">' + ico("arrow", 16) + "</span></button>";
-  }
   h += '<div class="sec-head"><h2>Mode Latihan Lainnya</h2></div>' +
-    '<div class="mode-grid">' +
-    quickTile("review", "Utang Review", due ? due + " jatuh tempo" : (upc ? upc + " besok" : "Antrean bersih"), "startReview()", due ? "amber" : "", due ? "is-due" : "", due ? '<span class="chip amber sm">' + due + "</span>" : "") +
-    quickTile("cepat", "Latihan Cepat", "5–50 soal adaptif", "showCepat()", "brand", "", "") +
-    quickTile("kesiapan", "Tes Kesiapan", "30 soal · ±20 menit", "startKesiapan()", "", "", "") +
-    quickTile("search", "Jelajahi Soal", "Cari & saring " + fmtNum(BANK_META.total) + " soal", "renderJelajah()", "", "", "") +
-    quickTile("bahas", "Pembahasan", "Riwayat sesi & arsip topik", "go('bahas')", "", "", "") +
-    quickTile("materi", "Rumus & Materi", "Ringkasan konsep inti", "go('materi')", "brand", "", "") +
+    '<div class="runway-list compact">' +
+    runwayRowHTML("review", "Utang Review", due ? due + " soal jatuh tempo hari ini" : (upc ? upc + " terjadwal besok" : "Antrean bersih · SRS 2× benar"), due ? due + " soal" : "SRS", "startReview()", due ? "amber" : "", due ? "is-due" : "") +
+    runwayRowHTML("cepat", "Latihan Cepat", "Pilih 5–50 soal campuran adaptif instan", "5–50 soal", "showCepat()", "brand", "") +
+    runwayRowHTML("kesiapan", "Tes Kesiapan", "Diagnostik 30 soal · ±20 menit", "30 soal", "startKesiapan()", "", "") +
+    runwayRowHTML("search", "Jelajahi Bank Soal", "Cari, saring paket, dan buka simpanan", fmtNum(BANK_META.total) + " soal", "renderJelajah()", "", "") +
+    runwayRowHTML("bahas", "Pembahasan", "Riwayat sesi & arsip kunci per topik", "Arsip", "go('bahas')", "", "") +
+    runwayRowHTML("materi", "Rumus & Materi", "Konsep inti, langkah & jebakan umum", BANK_META.materiCount + " topik", "go('materi')", "brand", "") +
     "</div></div>";
+
   app.innerHTML = h;
-  hydrateSegPills(false);
+  spHydrateSegPills(false);
+  spAttachInteractions(app);
 }
 
 /* ==========================================================================
-   11. JELAJAHI BANK SOAL
+   12. JELAJAHI BANK SOAL
    ========================================================================== */
 var jState = { q: "", bag: -1, paket: -1, topic: "", bmOnly: false, shown: 30 };
 var jDebounce = null;
 function renderJelajah() {
   withBank(function () {
-    ROUTE = "latihan"; setNav(false); setFocus(false);
-    document.title = "Jelajahi Soal — Lolosin";
+    ROUTE = "latihan"; setFocus(false); setNav(false);
+    spAmbient("idle", { route: "jelajah" });
+    document.title = "Jelajahi Bank Soal — Lolosin";
     var bmCount = Object.keys(S.bookmarks || {}).length;
     var h = '<div class="view-enter"><button type="button" class="btn ghost xs" onclick="go(\'latihan\')" style="margin-bottom:.65rem">' + CHEVL + " Latihan</button>" +
       "<h1>Jelajahi Bank Soal</h1>" +
@@ -1582,7 +1979,7 @@ function renderJelajah() {
       '<div><label class="flabel" for="jpaket">Paket</label><select id="jpaket"><option value="-1">Semua paket</option>' + PAKETS.map(function (p, i) { return '<option value="' + i + '"' + (jState.paket === i ? " selected" : "") + ">" + esc(dispPaket(p)) + "</option>"; }).join("") + "</select></div>" +
       '<div><label class="flabel" for="jtopic">Topik</label><select id="jtopic"><option value="">Semua topik</option></select></div></div>' +
       '<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem">' +
-      '<button type="button" class="nav-pill' + (jState.bmOnly ? " on" : "") + '" id="jBmBtn" onclick="jState.bmOnly=!jState.bmOnly;jState.shown=30;this.classList.toggle(\'on\',jState.bmOnly);drawJ()">Hanya Tersimpan (' + bmCount + ")</button>" +
+      '<button type="button" class="nav-pill' + (jState.bmOnly ? " on" : "") + '" id="jBmBtn" aria-pressed="' + jState.bmOnly + '" onclick="jState.bmOnly=!jState.bmOnly;jState.shown=30;this.classList.toggle(\'on\',jState.bmOnly);this.setAttribute(\'aria-pressed\',jState.bmOnly?\'true\':\'false\');drawJ()">Hanya Tersimpan (' + bmCount + ")</button>" +
       '<button type="button" class="nav-pill" onclick="resetJ()">Reset Filter</button></div>' +
       '<div id="jtools"></div><div id="jlist" class="grid"></div><div id="jmore" style="margin-top:1rem"></div></div>';
     app.innerHTML = h;
@@ -1635,6 +2032,7 @@ function qDetailHTML(q) {
 function drawJ() {
   var list = jFiltered();
   var tools = document.getElementById("jtools"), el = document.getElementById("jlist"), more = document.getElementById("jmore");
+  if (!tools || !el || !more) return;
   var th = '<div style="display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem"><p class="muted small" style="margin:0"><b>' + fmtNum(list.length) + "</b> soal ditemukan.</p>";
   if (list.length) {
     if (jState.paket >= 0) th += '<button type="button" class="btn brand sm" onclick="startPaketLatihan(' + jState.paket + ')">Latih paket ini (' + fmtNum(list.length) + " soal)</button>";
@@ -1653,7 +2051,7 @@ function startFilteredPractice(n) {
 }
 
 /* ==========================================================================
-   12. SESSION ENGINE (PRACTICE + EXAM CAT + TACTILE MICRO-FEEDBACK)
+   13. FOCUS-TUNNEL SESSION ENGINE (PRACTICE + EXAM CAT + MORPH-ISLAND HUD)
    ========================================================================== */
 var SES = null, TIMER = null, TIMER_END = 0, LAST_TICK_SAVE = 0;
 function stopTimer() { if (TIMER) { clearInterval(TIMER); TIMER = null; } TIMER_END = 0; }
@@ -1670,6 +2068,15 @@ function startTimer(sec, onTick, onEnd) {
 }
 function fmtTime(s) { s = Math.max(0, Math.floor(s || 0)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
 
+function hydrateSessionIsland(slotHtml, railHtml) {
+  var slot = document.getElementById("islandSessionSlot");
+  var rail = document.getElementById("islandProgressRail");
+  if (slot) slot.innerHTML = slotHtml;
+  if (rail) rail.innerHTML = railHtml;
+  setFocus(true);
+}
+
+/* --- Practice Focus Tunnel --- */
 function startPractice(cfg) {
   SES = { sid: "s" + Date.now().toString(36) + Math.floor(Math.random() * 9999), kind: "practice", mode: cfg.mode, label: cfg.label, items: cfg.items, idx: 0, picks: {}, secs: {}, inReview: !!cfg.inReview, t0: Date.now() };
   renderPractice(true);
@@ -1680,22 +2087,25 @@ function practiceStats() {
   return { ok: ok, bad: bad, done: ok + bad };
 }
 function renderPractice(scrollTop, justPickedIdx) {
-  setFocus(true);
   document.title = SES.label + " — Lolosin";
   var q = SES.items[SES.idx], total = SES.items.length, id = qid(q);
   var picked = SES.picks[id], answered = picked !== undefined;
   var st = practiceStats(), imgOnly = isImageOnlyOpts(q), bm = !!(S.bookmarks && S.bookmarks[id]);
   var pct = Math.round((st.done / Math.max(1, total)) * 100);
 
-  var h = '<div class="sesswrap prac-mode">' +
-    '<div class="sess-top"><div class="row">' +
+  /* Hydrate Floating Morph-Island Telemetry */
+  var islandHtml =
     '<button type="button" class="btn ghost xs" onclick="quitSession()" aria-label="Keluar dari sesi latihan">' + CHEVL + '<span class="sess-quit-t">Keluar</span></button>' +
     '<h1 class="sess-h"><span class="sess-h-short">' + esc(SES.label.replace(/^Tryout SKD · /, "Tryout ")) + '</span><span class="sess-h-full">' + esc(SES.label) + "</span></h1>" +
-    '<span class="sess-stat num" aria-label="' + st.ok + " benar, " + st.bad + ' belum tepat"><span class="status-ok">✓ ' + st.ok + '</span><span style="opacity:.4">·</span><span class="status-bad">✗ ' + st.bad + "</span></span>" +
-    '<span class="sess-disp-desk">' + fsCtlHTML() + '<button type="button" class="btn ghost xs" onclick="cycleTheme()" aria-label="Ganti tema baca" title="Ganti tema">' + (THEME_META[THEME] || THEME_META.terang).ico + "</button></span>" +
-    '<button type="button" class="btn ghost xs sess-disp-mob" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">Aa</button>' +
-    '</div><div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div></div>' +
-    '<div class="prac-wrap"><article class="qcard"><div class="qhead">' +
+    '<span class="sess-stat num" aria-label="' + st.ok + " benar, " + st.bad + ' belum tepat"><span class="status-ok">✓ ' + st.ok + '</span><span class="sess-sep" aria-hidden="true">·</span><span class="status-bad">✗ ' + st.bad + "</span></span>" +
+    '<span class="sess-disp-desk">' + fsCtlHTML() + '<button type="button" id="sessThemeBtn" class="btn ghost xs" onclick="cycleTheme()" aria-label="Ganti tema baca" title="Ganti tema">' + (THEME_META[THEME] || THEME_META.terang).ico + "</button></span>" +
+    '<button type="button" class="btn ghost xs sess-disp-mob" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">Aa</button>';
+  var railHtml = '<div class="prog"><i id="examProgBar" style="width:' + pct + '%"></i></div>';
+  hydrateSessionIsland(islandHtml, railHtml);
+  spAmbient("focus", { route: "practice", progress: st.done / Math.max(1, total) });
+
+  var h = '<div class="sesswrap prac-mode">' +
+    '<div class="prac-wrap"><article class="qcard" data-specular><div class="qhead">' +
     '<span class="qnum num">Soal ' + (SES.idx + 1) + " / " + total + "</span>" +
     bagChip(q[1]) + '<span class="chip sm">' + esc(q[2]) + "</span>" + figTag(q) +
     (SES.inReview && answered && isBest(q, picked) ? '<span class="chip ok sm">Tuntas</span>' : "") +
@@ -1741,9 +2151,17 @@ function renderPractice(scrollTop, justPickedIdx) {
   if (scrollTop) window.scrollTo(0, 0);
   syncThemeUI();
   saveSession();
-  if (justPickedIdx != null && isBest(q, justPickedIdx)) {
-    var lt = document.querySelector('[data-popt="' + justPickedIdx + '"] .lt');
-    if (lt) spawnBurst(lt);
+  spAttachInteractions(app);
+
+  /* Kinetic feedback on newly selected answer */
+  if (justPickedIdx != null) {
+    if (isBest(q, justPickedIdx)) {
+      var lt = document.querySelector('[data-popt="' + justPickedIdx + '"] .lt') || document.querySelector('[data-popt="' + justPickedIdx + '"]');
+      if (lt) spBurstCorrect(lt);
+    } else {
+      var wrongBtn = document.querySelector('[data-popt="' + justPickedIdx + '"]');
+      if (wrongBtn) spRecoilWrong(wrongBtn);
+    }
   }
 }
 function navPractice(delta) { var next = SES.idx + delta; if (next < 0 || next >= SES.items.length) return; SES.idx = next; SES.t0 = Date.now(); renderPractice(true); }
@@ -1767,7 +2185,9 @@ function pickPractice(i) {
   renderPractice(false, i);
   window.scrollTo(0, y);
   var fb = document.getElementById("fbPanel");
-  if (fb && fb.getBoundingClientRect().bottom > window.innerHeight - 64) fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (fb && fb.getBoundingClientRect().bottom > window.innerHeight - 64) {
+    fb.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+  }
 }
 function soalSejenis() {
   var q = SES.items[SES.idx];
@@ -1789,6 +2209,7 @@ function quitSession() {
 }
 function pausePractice() { saveSession(); SES = null; go("home"); toast("Sesi tersimpan di Beranda."); }
 function endPracticeHere() { clearSessionSave(); SES = null; go("home"); }
+
 function finishPractice() {
   var items = SES.items, answered = 0, bestN = 0, secSum = 0, perBag = {};
   items.forEach(function (q) {
@@ -1806,20 +2227,25 @@ function finishPractice() {
   save();
   var avg = answered ? Math.round(secSum / answered) : 0;
   var acc = answered ? Math.round((bestN / answered) * 100) : 0;
+
   var h = '<div class="view-enter"><h1>Sesi Selesai</h1><p class="muted small">' + esc(SES.label) + "</p>" +
-    '<div class="grid c3" style="margin-top:1rem">' +
-    '<section class="card"><h2 class="ct">Akurasi</h2><div class="pg-big num" style="margin-top:.3rem"><span data-countup="' + acc + '">0</span>%</div><p class="muted xs-txt">' + bestN + " jawaban tepat dari " + answered + " soal.</p></section>" +
-    '<section class="card"><h2 class="ct">Rata-rata waktu</h2><div class="pg-big num" style="margin-top:.3rem"><span data-countup="' + avg + '">0</span><span class="pg-sub"> dtk/soal</span></div><p class="muted xs-txt">Target: TWK 50 · TIU 80 · TKP 45 dtk.</p></section>' +
-    '<section class="card"><h2 class="ct">Antrean Review</h2><div class="pg-big num" style="margin-top:.3rem">' + allReviewIds().length + '<span class="pg-sub"> soal</span></div><p class="muted xs-txt">' + dueReview().length + " jatuh tempo, " + upcomingReview().length + " mendatang.</p></section></div>" +
-    '<section class="card" style="margin-top:.9rem"><h2 class="ct" style="margin-bottom:.5rem">Ringkasan per Bagian</h2>' +
+    '<dl class="telemetry-strip is-boxed" style="margin-top:1rem" aria-label="Ringkasan hasil sesi">' +
+    '<div class="tele-cell"><dt>Akurasi</dt><dd class="num"><span data-countup="' + acc + '">0</span>%</dd><span class="xs-txt muted">' + bestN + " tepat dari " + answered + " soal</span></div>" +
+    '<div class="tele-cell"><dt>Rata-rata waktu</dt><dd class="num"><span data-countup="' + avg + '">0</span><span class="tele-sub"> dtk</span></dd><span class="xs-txt muted">Target: TWK 50 · TIU 80 · TKP 45</span></div>' +
+    '<div class="tele-cell"><dt>Antrean Review</dt><dd class="num">' + allReviewIds().length + '<span class="tele-sub"> soal</span></dd><span class="xs-txt muted">' + dueReview().length + " jatuh tempo · " + upcomingReview().length + " mendatang</span></div>" +
+    "</dl>" +
+    '<section class="card" data-specular style="margin-top:.95rem"><h2 class="ct" style="margin-bottom:.5rem">Ringkasan per Bagian</h2>' +
     Object.keys(perBag).map(function (b) { return '<div class="trow"><span>' + bagChip(BAG.indexOf(b)) + '</span><span class="num"><b>' + perBag[b].b + "</b> / " + perBag[b].n + " tepat</span></div>"; }).join("") + "</section>" +
     '<div class="sess-nav"><button type="button" class="btn ghost" onclick="go(\'home\')">Ke Beranda</button><span class="sp"></span><button type="button" class="btn brand" onclick="openBahas(' + sess.id + ')">Lihat Pembahasan</button></div></div>';
-  clearSessionSave(); SES = null; setFocus(false); document.title = "Hasil Sesi — Lolosin";
+
+  clearSessionSave(); SES = null; setFocus(false); setNav(false); document.title = "Hasil Sesi — Lolosin";
+  spAmbient(acc >= 80 && answered > 0 ? "celebrate" : "idle", { route: "result" });
   app.innerHTML = h; window.scrollTo(0, 0);
-  document.querySelectorAll("[data-countup]").forEach(function (el) { countUp(el, 0, +el.getAttribute("data-countup"), 520); });
+  spAttachInteractions(app);
+  document.querySelectorAll("[data-countup]").forEach(function (el) { spCountUp(el, 0, +el.getAttribute("data-countup"), 540); });
 }
 
-/* Exam Mode (Tes Kesiapan & Try Out CAT) */
+/* --- Exam Focus Tunnel (Tes Kesiapan & Try Out CAT) --- */
 var TICK_HTML = null;
 function tickGridHTML() {
   if (!TICK_HTML) { var s = ""; for (var i = 0; i < 110; i++) s += "<i" + (i % 10 === 9 ? ' class="maj"' : "") + "></i>"; TICK_HTML = s; }
@@ -1832,6 +2258,11 @@ function recordExamQuestionTime() {
   if (elapsed > 0) { SES.secs = SES.secs || {}; SES.secs[id] = Math.min(300, (SES.secs[id] || 0) + Math.min(180, elapsed)); }
   SES.qStart = Date.now();
 }
+function examAmbientMode(left) {
+  if (left <= 300) return "danger";
+  if (left <= 600) return "warn";
+  return "exam";
+}
 function startExam(cfg) {
   SES = { sid: "s" + Date.now().toString(36) + Math.floor(Math.random() * 9999), kind: "exam", mode: cfg.mode, label: cfg.label, items: cfg.items, idx: 0, picks: {}, secs: {}, flags: {}, struck: {}, dur: cfg.dur, left: cfg.dur, paket: cfg.paket != null ? cfg.paket : null, qStart: Date.now(), navFilter: "all", navBag: -1 };
   renderExam(true);
@@ -1843,6 +2274,7 @@ function examTick(left, forceSave) {
   SES.left = left;
   var el = document.getElementById("timerEl");
   if (el) { el.textContent = fmtTime(left); el.classList.toggle("low", left <= 300); el.classList.toggle("is-warning", left <= 600 && left > 300); }
+  spAmbient(examAmbientMode(left), { route: "exam", progress: Object.keys(SES.picks).length / Math.max(1, SES.items.length) });
   var now = Date.now();
   if (forceSave || now - LAST_TICK_SAVE >= 6000) { LAST_TICK_SAVE = now; saveSession(); }
 }
@@ -1899,22 +2331,27 @@ function updateTickGrid() {
   }
 }
 function renderExam(scrollTop) {
-  setFocus(true);
   document.title = SES.label + " — Lolosin";
   var q = SES.items[SES.idx], total = SES.items.length, id = qid(q);
   var doneN = Object.keys(SES.picks).length, flagged = !!SES.flags[id], imgOnly = isImageOnlyOpts(q);
   var struckMap = (SES.struck && SES.struck[id]) || {}, left = SES.left || SES.dur;
 
-  var h = '<div class="sesswrap">' +
-    '<div class="sess-top"><div class="row">' +
+  /* Hydrate Floating Morph-Island Exam Telemetry + Razor Rail */
+  var islandHtml =
     '<button type="button" class="btn ghost xs" onclick="quitExam()" aria-label="Keluar dari ujian">' + CHEVL + '<span class="sess-quit-t">Keluar</span></button>' +
     '<h1 class="sess-h"><span class="sess-h-short">' + esc(SES.label.replace(/^Tryout SKD · /, "Tryout ")) + '</span><span class="sess-h-full">' + esc(SES.label) + "</span></h1>" +
-    '<span class="sess-disp-desk">' + fsCtlHTML() + '<button type="button" class="btn ghost xs" onclick="cycleTheme()" aria-label="Ganti tema baca" title="Ganti tema">' + (THEME_META[THEME] || THEME_META.terang).ico + "</button></span>" +
+    '<span class="sess-disp-desk">' + fsCtlHTML() + '<button type="button" id="sessThemeBtn" class="btn ghost xs" onclick="cycleTheme()" aria-label="Ganti tema baca" title="Ganti tema">' + (THEME_META[THEME] || THEME_META.terang).ico + "</button></span>" +
     '<button type="button" class="btn ghost xs sess-disp-mob" onclick="openDisplaySettings()" aria-label="Pengaturan tampilan dan ukuran teks">Aa</button>' +
     '<span class="timer num' + (left <= 300 ? " low" : left <= 600 ? " is-warning" : "") + '" id="timerEl" aria-label="Sisa waktu">' + fmtTime(left) + "</span>" +
-    '<button type="button" class="btn amber xs" onclick="confirmFinishExam()">Kumpul</button></div>' +
-    (total === 110 ? '<div class="tickgrid" id="tickGrid" aria-hidden="true">' + tickGridHTML() + "</div>" : '<div class="prog" aria-hidden="true"><i id="examProgBar" style="width:' + Math.round((doneN / Math.max(1, total)) * 100) + '%"></i></div>') +
-    '</div><div class="exam-layout"><div class="exam-main"><article class="qcard"><div class="qhead">' +
+    '<button type="button" class="btn amber xs" onclick="confirmFinishExam()">Kumpul</button>';
+  var railHtml = total === 110
+    ? '<div class="tickgrid" id="tickGrid">' + tickGridHTML() + "</div>"
+    : '<div class="prog"><i id="examProgBar" style="width:' + Math.round((doneN / Math.max(1, total)) * 100) + '%"></i></div>';
+
+  hydrateSessionIsland(islandHtml, railHtml);
+  spAmbient(examAmbientMode(left), { route: "exam", progress: doneN / Math.max(1, total) });
+
+  var h = '<div class="sesswrap exam-mode"><div class="exam-layout"><div class="exam-main"><article class="qcard" data-specular><div class="qhead">' +
     '<span class="qnum num">Soal ' + (SES.idx + 1) + " / " + total + "</span>" +
     bagChip(q[1]) + '<span class="chip sm">' + esc(q[2]) + "</span>" + figTag(q) +
     '<span id="flagBadgeSlot">' + (flagged ? '<span class="chip amber sm">Ragu-ragu</span>' : "") + "</span></div>" +
@@ -1930,9 +2367,9 @@ function renderExam(scrollTop) {
         '<button type="button" data-strike-i="' + i + '" class="strike-btn' + (st ? " on" : "") + '" aria-pressed="' + st + '" aria-label="Coret opsi ' + LET[i] + '" title="Coret opsi ' + LET[i] + '" onclick="toggleStrike(' + i + ')">' + STRIKEICO + "</button></div>";
     }
   });
-  h += "</article>" +
-    '<p class="kbd-hint">Pintasan keyboard: <kbd>A</kbd>–<kbd>E</kbd> pilih · <kbd>F</kbd> tandai ragu · <kbd>←</kbd> <kbd>→</kbd> pindah soal · <kbd>N</kbd> daftar soal</p></div>' +
-    '<aside class="exam-side" aria-label="Navigator soal CAT"><div class="nav-panel"><div class="pg-head" style="margin-bottom:.2rem"><h2 class="ct">Navigator Soal</h2><span class="num xs-txt muted" id="sideDoneLbl">' + doneN + "/" + total + '</span></div><div id="examSideInner">' + buildExamNavHTML(false) + "</div></div></aside></div>" +
+  h += "</div></article>" +
+    '<p class="kbd-hint">Pintasan keyboard: <kbd>A</kbd>–<kbd>E</kbd> pilih · <kbd>R</kbd>/<kbd>F</kbd> tandai ragu · <kbd>←</kbd> <kbd>→</kbd> pindah soal · <kbd>N</kbd> daftar soal</p></div>' +
+    '<aside class="exam-side" aria-label="Navigator soal CAT"><div class="nav-panel" data-specular><div class="pg-head" style="margin-bottom:.2rem"><h2 class="ct">Navigator Soal</h2><span class="num xs-txt muted" id="sideDoneLbl">' + doneN + "/" + total + '</span></div><div id="examSideInner">' + buildExamNavHTML(false) + "</div></div></aside></div>" +
     '<div class="sess-bar"><div class="sess-bar-in">' +
     '<button type="button" id="flagBarBtn" class="btn ghost xs sb-flag' + (flagged ? " on" : "") + '" onclick="toggleFlag()" aria-pressed="' + flagged + '" aria-label="Tandai ragu-ragu">' + FLAGICO + '<span class="sb-flag-t">Ragu</span></button>' +
     '<button type="button" class="btn ghost xs" id="navOpenBtn" onclick="openExamNavSheet()" aria-label="Buka navigator soal">' + ico("grid", 15) + '<span class="num" id="barDoneLbl">' + doneN + "/" + total + "</span></button>" +
@@ -1940,11 +2377,13 @@ function renderExam(scrollTop) {
     '<span style="flex:1"></span>' +
     (SES.idx < total - 1 ? '<button type="button" class="btn go xs" onclick="navExam(1)">Berikutnya' + CHEVR + "</button>" : '<button type="button" class="btn amber xs" onclick="confirmFinishExam()">Kumpulkan Ujian</button>') +
     "</div></div></div>";
+
   app.innerHTML = h;
   if (scrollTop) window.scrollTo(0, 0);
   syncThemeUI();
   updateTickGrid();
   saveSession();
+  spAttachInteractions(app);
 }
 function navExam(delta) { var next = SES.idx + delta; if (next < 0 || next >= SES.items.length) return; recordExamQuestionTime(); SES.idx = next; renderExam(true); }
 function jumpExam(i) { closeSheet(); recordExamQuestionTime(); SES.idx = i; renderExam(true); }
@@ -1986,6 +2425,7 @@ function syncExamLiveChrome() {
   var pb = document.getElementById("examProgBar"); if (pb) pb.style.width = Math.round((doneN / Math.max(1, total)) * 100) + "%";
   var side = document.getElementById("examSideInner"); if (side) side.innerHTML = buildExamNavHTML(false);
   updateTickGrid();
+  spAmbient(examAmbientMode(SES.left || SES.dur), { route: "exam", progress: doneN / Math.max(1, total) });
 }
 function confirmFinishExam() {
   recordExamQuestionTime();
@@ -2033,15 +2473,17 @@ function renderResult(sess, sc) {
   var evalTotal = evalScores.TWK + evalScores.TIU + evalScores.TKP;
   var allPass = BAG.every(function (b) { return evalScores[b] >= PG[b]; });
 
+  spAmbient(allPass ? "celebrate" : "idle", { route: "result" });
+
   var h = '<div class="view-enter"><h1>Hasil ' + esc(sess.label) + "</h1>" +
-    '<section class="card" style="margin:.9rem 0"><div class="pg-head"><span class="muted small">' + (isDiag ? "Proyeksi Skor SKD (dari 30 soal)" : "Skor Total Simulasi SKD") + '</span><span class="chip ' + (allPass ? "ok" : "amber") + '">' + (allPass ? "Memenuhi Ambang Batas" : "Perlu Penguatan") + "</span></div>" +
-    '<div class="pg-big num" style="font-size:clamp(2rem,1.6rem + 1.8vw,2.7rem);margin:.25rem 0"><span data-countup="' + evalTotal + '">0</span><span class="pg-sub"> / 550</span></div>' +
+    '<section class="card result-hero" data-specular style="margin:.9rem 0"><div class="pg-head"><span class="muted small">' + (isDiag ? "Proyeksi Skor SKD (dari 30 soal)" : "Skor Total Simulasi SKD") + '</span><span class="chip ' + (allPass ? "ok" : "amber") + '">' + (allPass ? "Memenuhi Ambang Batas" : "Perlu Penguatan") + "</span></div>" +
+    '<div class="pg-big num" style="font-size:clamp(2.1rem,1.6rem + 2vw,2.9rem);margin:.25rem 0"><span data-countup="' + evalTotal + '">0</span><span class="pg-sub"> / 550</span></div>' +
     (isDiag ? '<p class="small muted">Skor mentah: <b class="num">' + rawTotal + "/150</b> (TWK " + sess.scores.TWK + "/50 · TIU " + sess.scores.TIU + "/50 · TKP " + sess.scores.TKP + "/50).</p>" : "") +
-    '<p class="small">' + (allPass ? "Ketiga bagian melewati passing grade resmi SKD. Pertahankan ritme latihanmu!" : "Fokuskan drilling pada bagian yang masih di bawah ambang batas di bawah ini.") + "</p></section>" +
+    '<p class="small">' + (allPass ? "Ketiga bagian melewati passing grade resmi SKD. Pertahankan ritme latihanmu." : "Fokuskan drilling pada bagian yang masih di bawah ambang batas di bawah ini.") + "</p></section>" +
     '<div class="pg-deck">';
   BAG.forEach(function (b, idx) {
     var s = evalScores[b], pass = s >= PG[b], kurang = pass ? 0 : Math.ceil((PG[b] - s) / 5);
-    h += '<section class="pg-card"><div class="pg-top"><div class="pg-title-group">' + bagChip(idx) + '<span class="pg-full">' + BAG_FULL[idx] + '</span></div><span class="chip ' + (pass ? "ok" : "bad") + ' sm">' + (pass ? "Lolos PG" : "Di bawah PG") + "</span></div>" +
+    h += '<section class="pg-card" data-specular><div class="pg-top"><div class="pg-title-group">' + bagChip(idx) + '<span class="pg-full">' + BAG_FULL[idx] + '</span></div><span class="chip ' + (pass ? "ok" : "bad") + ' sm">' + (pass ? "Lolos PG" : "Di bawah PG") + "</span></div>" +
       '<div class="pg-big num"><span data-countup="' + s + '">0</span><span class="pg-sub"> / PG ' + PG[b] + "</span></div>" +
       rulerHTML(Math.min(100, Math.round((s / MAXS[b]) * 100)), Math.round((PG[b] / MAXS[b]) * 100), pass ? b.toLowerCase() : "warn", "PG " + PG[b]) +
       '<p class="xs-txt muted" style="margin:0">' + (pass ? "Unggul +" + (s - PG[b]) + " poin dari ambang batas." : "Kurang sekitar " + kurang + " soal benar lagi.") + "</p></section>";
@@ -2049,7 +2491,7 @@ function renderResult(sess, sc) {
   h += "</div>";
   if (sc) {
     var rows = Object.keys(sc.perTopic).map(function (k) { var p = k.split("|"); return { bag: p[0], topic: p[1], n: sc.perTopic[k].n, b: sc.perTopic[k].b }; }).sort(function (a, b) { return a.b / a.n - b.b / b.n; });
-    h += '<section class="card" style="margin-top:1rem"><h2 class="ct">Analisis per Topik</h2><p class="muted xs-txt">Diurutkan dari akurasi terendah.</p>' +
+    h += '<section class="card" data-specular style="margin-top:1rem"><h2 class="ct">Analisis per Topik</h2><p class="muted xs-txt">Diurutkan dari akurasi terendah.</p>' +
       rows.map(function (r) {
         var pct = Math.round((r.b / r.n) * 100);
         return '<div class="trow"><div style="flex:1;min-inline-size:0"><div class="kv">' + bagChip(BAG.indexOf(r.bag)) + "<b>" + esc(r.topic) + '</b><span class="num xs-txt muted">' + r.b + "/" + r.n + " · " + pct + '%</span></div><div class="bar' + (pct < 80 ? " warn" : "") + '" style="max-width:16rem"><i style="width:' + pct + '%"></i><span class="tick" style="left:80%"></span></div></div><button type="button" class="btn soft xs" onclick="startDrilling(' + BAG.indexOf(r.bag) + ",'" + jsArg(r.topic) + '\',10)">Drilling</button></div>';
@@ -2057,14 +2499,15 @@ function renderResult(sess, sc) {
   }
   h += '<div class="sess-nav"><button type="button" class="btn ghost" onclick="go(\'home\')">Ke Beranda</button><span class="sp"></span><button type="button" class="btn brand" onclick="openBahas(' + sess.id + ')">Buka Pembahasan Lengkap</button></div></div>';
   app.innerHTML = h; window.scrollTo(0, 0);
-  document.querySelectorAll("[data-countup]").forEach(function (el) { countUp(el, 0, +el.getAttribute("data-countup"), 560); });
+  spAttachInteractions(app);
+  document.querySelectorAll("[data-countup]").forEach(function (el) { spCountUp(el, 0, +el.getAttribute("data-countup"), 580); });
 }
 
-/* Keyboard shortcuts */
+/* Session Keyboard Shortcuts (A-E, 1-5, R/F, N, Arrows, Enter) */
 document.addEventListener("keydown", function (e) {
-  if (!SES || sheetDlg.open || lightboxDlg.open) return;
+  if (!SES || (sheetDlg && sheetDlg.open) || (lightboxDlg && lightboxDlg.open) || isCmdLensOpen()) return;
   var tag = (e.target && e.target.tagName) || "";
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   var k = e.key.toLowerCase();
   var optIdx = ["a", "b", "c", "d", "e"].indexOf(k);
@@ -2076,7 +2519,7 @@ document.addEventListener("keydown", function (e) {
     return;
   }
   if (e.key === "ArrowLeft") { e.preventDefault(); if (SES.kind === "practice") navPractice(-1); else navExam(-1); return; }
-  if (k === "f" && SES.kind === "exam") { e.preventDefault(); toggleFlag(); return; }
+  if ((k === "f" || k === "r") && SES.kind === "exam") { e.preventDefault(); toggleFlag(); return; }
   if (k === "n") { e.preventDefault(); if (SES.kind === "exam") openExamNavSheet(); else openPracticeNavSheet(); }
 });
 
@@ -2156,7 +2599,7 @@ function startPaketLatihan(paketIdx) {
 }
 
 /* ==========================================================================
-   13. TRY OUT CAT DECK
+   14. TRY OUT CAT DECK (ARCHITECTURAL SIMULATION PLATES)
    ========================================================================== */
 function renderTryoutList() {
   var doneCount = 0, nextRecPi = -1;
@@ -2164,10 +2607,18 @@ function renderTryoutList() {
     if (S.hist.some(function (h) { return h.mode === "tryout" && h.paket === pi; })) doneCount++;
     else if (nextRecPi < 0) nextRecPi = pi;
   });
-  var pctDone = Math.round((doneCount / Math.max(1, tryoutPakets.length)) * 100);
-  var h = '<div class="view-enter"><div class="pg-head"><h1>Try Out SKD</h1><span class="chip num">' + doneCount + "/" + tryoutPakets.length + " paket selesai</span></div>" +
-    '<p class="muted small">Format CAT resmi: 110 soal · 100 menit · 30 TWK (PG 65) · 35 TIU (PG 80) · 45 TKP (PG 166)</p>' +
-    '<div class="bar" style="margin:.7rem 0 1.15rem" aria-hidden="true"><i style="width:' + pctDone + '%"></i></div>' +
+
+  var h = '<div class="view-enter"><div class="pg-head"><h1>Try Out CAT</h1><span class="chip num">' + doneCount + "/" + tryoutPakets.length + " paket selesai</span></div>" +
+    '<div class="cat-spec-strip" data-specular>' +
+    '<div class="cat-spec-pills">' +
+    '<span class="cat-spec-item num"><b>110</b> Soal</span>' +
+    '<span class="cat-spec-item num"><b>100</b> Menit</span>' +
+    '<span class="cat-spec-item num">TWK PG <b>65</b></span>' +
+    '<span class="cat-spec-item num">TIU PG <b>80</b></span>' +
+    '<span class="cat-spec-item num">TKP PG <b>166</b></span>' +
+    "</div>" +
+    tryoutSegmentsHTML(doneCount) +
+    "</div>" +
     '<div class="grid c2">';
 
   tryoutPakets.forEach(function (pi) {
@@ -2181,16 +2632,26 @@ function renderTryoutList() {
       ? '<span class="chip ' + (pass ? "ok" : "amber") + ' sm">' + (pass ? "Lolos PG" : "Selesai") + "</span>"
       : (isRec ? '<span class="chip ok sm">Berikutnya</span>' : '<span class="chip sm">Belum</span>');
 
-    h += '<section class="card to-card' + (isRec ? " next-rec" : "") + '">' +
+    var miniBars = "";
+    if (sc) {
+      miniBars = '<div class="to-pg-bars">' + BAG.map(function (b) {
+        var val = sc[b], ok = val >= PG[b], pct = Math.min(100, Math.round((val / MAXS[b]) * 100));
+        return '<div class="to-pg-mini"><span class="to-pg-lbl">' + b + ' <b class="num">' + val + '</b></span><span class="bar ' + (ok ? b.toLowerCase() : "warn") + '"><i style="width:' + pct + '%"></i></span></div>';
+      }).join("") + "</div>";
+    }
+
+    h += '<section class="to-plate' + (isRec ? " is-next" : "") + '" data-specular>' +
       '<div class="to-top"><div><h2 class="ct">' + esc(dispPaket(PAKETS[pi].replace(/^TRYOUT — /, ""))) + "</h2>" +
-      (sc ? '<div class="muted xs-txt num" style="margin-top:3px">TWK ' + sc.TWK + " · TIU " + sc.TIU + " · TKP " + sc.TKP + "</div>" : '<div class="muted xs-txt" style="margin-top:3px">110 soal · 100 menit · CAT</div>') +
+      (!sc ? '<div class="muted xs-txt" style="margin-top:3px">110 soal · 100 menit · 30 TWK · 35 TIU · 45 TKP</div>' : "") +
       "</div>" + badge + "</div>" +
+      miniBars +
       (tot != null ? '<div class="kv"><span class="chip ' + (pass ? "ok" : "amber") + ' sm num">Skor ' + tot + "/550</span>" + (best && best > tot ? '<span class="chip sm num">Terbaik ' + best + "</span>" : "") + "</div>" : "") +
       '<div class="to-acts"><button type="button" class="btn ' + (isRec ? "brand" : (done ? "soft" : "ghost")) + ' sm" onclick="startTryout(' + pi + ')">' + (done ? "Ulangi Paket" : "Mulai Try Out") + "</button>" +
       (done ? '<button type="button" class="btn ghost sm" onclick="openBahas(' + last.id + ')">Pembahasan</button>' : "") + "</div></section>";
   });
   h += "</div></div>";
   app.innerHTML = h;
+  spAttachInteractions(app);
 }
 function startTryout(pi) {
   withBank(function () {
@@ -2199,29 +2660,37 @@ function startTryout(pi) {
     startExam({ mode: "tryout", label: dispPaket(PAKETS[pi].replace(/^TRYOUT — /, "")), items: items, dur: 100 * 60, paket: pi });
   }, false);
 }
+function startTryoutByNum(num) {
+  withBank(function () {
+    var pi = tryoutPakets[num - 1];
+    if (pi == null) { go("tryout"); return; }
+    startTryout(pi);
+  }, false);
+}
 
 /* ==========================================================================
-   14. PEMBAHASAN
+   15. PEMBAHASAN (RIWAYAT SESI + ARSIP PER TOPIK + DETAIL REVIEW)
    ========================================================================== */
 var bahasBrowse = { bag: 0, topic: "", shown: 20, q: "" }, bbDebounce = null;
 function renderBahasList() {
   var h = '<div class="view-enter"><h1>Pembahasan</h1>';
   if (S.hist.length) {
-    h += '<div class="sec-head" style="margin-top:1rem"><h2>Riwayat Sesi</h2></div><div class="card">';
+    h += '<div class="sec-head" style="margin-top:1rem"><h2>Riwayat Sesi</h2></div><section class="card" data-specular>';
     S.hist.slice(0, 6).forEach(function (s) {
       var n = s.items.length, b = s.items.filter(function (it) { return QS[it.q] && isBest(QS[it.q], it.pick); }).length;
       h += '<div class="trow"><div><b>' + esc(s.label) + '</b><div class="muted xs-txt">' + b + "/" + n + " tepat" + (s.scores ? ' · <b class="num">' + (s.scores.TWK + s.scores.TIU + s.scores.TKP) + " pt</b>" : "") + '</div></div><button type="button" class="btn soft xs" onclick="openBahas(' + s.id + ')">Buka</button></div>';
     });
-    h += "</div>";
+    h += "</section>";
   }
-  h += '<div class="sec-head"><h2>Per Topik</h2><div class="seg" data-spring-seg role="group" aria-label="Pilih bagian"><span class="seg-pill" aria-hidden="true"></span>' +
+  h += '<div class="sec-head"><h2>Arsip per Topik</h2><div class="seg" data-spring-seg role="group" aria-label="Pilih bagian"><span class="seg-pill" aria-hidden="true"></span>' +
     BAG.map(function (b, i) { return '<button type="button" class="' + (bahasBrowse.bag === i ? "on" : "") + '" aria-pressed="' + (bahasBrowse.bag === i) + '" onclick="bahasBrowse.bag=' + i + ";bahasBrowse.topic='';bahasBrowse.shown=20;renderBahasList()\">" + b + "</button>"; }).join("") +
     '</div></div><div class="grid c2" style="margin-bottom:.75rem">' +
     '<div><label class="flabel" for="bbSearch">Cari soal</label><input type="search" id="bbSearch" placeholder="Kata kunci…" value="' + esc(bahasBrowse.q) + '"></div>' +
     '<div><label class="flabel" for="bbTopic">Topik</label><select id="bbTopic"></select></div></div>' +
     '<div id="bbTools"></div><div id="bbList" class="grid"></div><div id="bbMore" style="margin-top:1rem"></div></div>';
   app.innerHTML = h;
-  hydrateSegPills(false);
+  spHydrateSegPills(false);
+  spAttachInteractions(app);
 
   var topics = Object.keys(byTopic).filter(function (k) { return +k.split("|")[0] === bahasBrowse.bag; }).map(function (k) { return k.split("|")[1]; }).sort();
   if (!bahasBrowse.topic || topics.indexOf(bahasBrowse.topic) < 0) bahasBrowse.topic = topics[0] || "";
@@ -2254,7 +2723,7 @@ function openBahas(id) {
   withBank(function () {
     bahasSess = S.hist.filter(function (s) { return s.id === id; })[0];
     if (!bahasSess) { toast("Sesi tidak ditemukan."); return; }
-    bahasFilter = "semua"; ROUTE = "bahas"; setNav(false); renderBahasDetail();
+    bahasFilter = "semua"; ROUTE = "bahas"; setFocus(false); setNav(false); renderBahasDetail();
   }, true);
 }
 function renderBahasDetail() {
@@ -2295,12 +2764,12 @@ function renderBahasDetail() {
   });
   if (!shown) h += '<div class="empty">Tidak ada soal pada filter ini.</div>';
   app.innerHTML = h + "</div></div>";
-  hydrateSegPills(false);
+  spHydrateSegPills(false);
   window.scrollTo(0, 0);
 }
 
 /* ==========================================================================
-   15. STATISTIK (WITH DESKTOP INSPECTOR) & PENGATURAN
+   16. STATISTIK (WITH STICKY INSPECTOR) & PENGATURAN
    ========================================================================== */
 var STATS_SEL_KEY = null;
 function selectStatsTopic(key) { STATS_SEL_KEY = key; renderStats(); }
@@ -2328,15 +2797,16 @@ function renderStats() {
   var h = '<div class="view-enter"><div class="pg-head"><h1>Statistik &amp; Pengaturan</h1><button type="button" class="btn ghost xs" onclick="go(\'bahas\')">Pembahasan</button></div>';
 
   if (!topicEntries.length && !examHist.length) {
-    h += '<section class="card" style="margin-top:.85rem"><div class="trow stack-sm"><div><b>Belum ada riwayat latihan</b><div class="muted xs-txt" style="margin-top:2px">Mulai Tes Kesiapan untuk memetakan skor awal dan topik terlemah.</div></div><button type="button" class="btn brand sm" onclick="startKesiapan()">Mulai Tes Kesiapan</button></div></section>';
+    h += '<section class="card" data-specular style="margin-top:.85rem"><div class="trow stack-sm"><div><b>Belum ada riwayat latihan</b><div class="muted xs-txt" style="margin-top:2px">Mulai Tes Kesiapan untuk memetakan skor awal dan topik terlemah.</div></div><button type="button" class="btn brand sm" onclick="startKesiapan()">Mulai Tes Kesiapan</button></div></section>';
   } else {
-    h += '<div class="grid c3" style="margin-top:.9rem">' +
-      '<section class="card"><span class="xs-txt muted">Soal Terlatih</span><div class="pg-big num" style="margin-top:.2rem">' + fmtNum(totalAns) + '<span class="pg-sub"> /' + fmtNum(BANK_META.total) + "</span></div></section>" +
-      '<section class="card"><span class="xs-txt muted">Akurasi Keseluruhan</span><div class="pg-big num" style="margin-top:.2rem">' + (attempts ? Math.round((bestN / attempts) * 100) + "%" : "—") + "</div></section>" +
-      '<section class="card"><span class="xs-txt muted">Streak · Antrean Review</span><div class="pg-big num" style="margin-top:.2rem">' + streakDays() + ' hr <span class="pg-sub">· ' + due.length + (upc.length ? "+" + upc.length : "") + "</span></div></section></div>";
+    h += '<dl class="telemetry-strip is-boxed" style="margin-top:.9rem" aria-label="Ringkasan statistik">' +
+      '<div class="tele-cell"><dt>Soal Terlatih</dt><dd class="num">' + fmtNum(totalAns) + '<span class="tele-sub"> /' + fmtNum(BANK_META.total) + "</span></dd></div>" +
+      '<div class="tele-cell"><dt>Akurasi Keseluruhan</dt><dd class="num">' + (attempts ? Math.round((bestN / attempts) * 100) + "%" : "—") + "</dd></div>" +
+      '<div class="tele-cell' + (due.length ? " is-warn" : "") + '"><dt>Streak · Antrean Review</dt><dd class="num">' + streakDays() + ' hr <span class="tele-sub">· ' + due.length + (upc.length ? "+" + upc.length : "") + "</span></dd></div>" +
+      "</dl>";
 
     if (examHist.length) {
-      h += '<section class="card" style="margin-top:.95rem"><h2 class="ct" style="margin-bottom:.45rem">Riwayat Skor Simulasi</h2>' +
+      h += '<section class="card" data-specular style="margin-top:.95rem"><h2 class="ct" style="margin-bottom:.45rem">Riwayat Skor Simulasi</h2>' +
         examHist.slice(0, 6).map(function (s) {
           var tot = s.scores.TWK + s.scores.TIU + s.scores.TKP;
           return '<div class="trow"><b>' + esc(s.label) + '</b><span class="num xs-txt">TWK <b>' + s.scores.TWK + "</b> · TIU <b>" + s.scores.TIU + "</b> · TKP <b>" + s.scores.TKP + "</b> · <b>" + tot + "</b></span></div>";
@@ -2347,7 +2817,7 @@ function renderStats() {
       var listHtml = '<div class="grid" style="gap:.5rem">' + topicEntries.map(function (t) {
         var acc = Math.round((t.st.best / Math.max(1, t.st.n)) * 100);
         var isSel = selTopic && selTopic.key === t.key;
-        return '<button type="button" class="mast-item' + (isSel ? " sel" : "") + '" onclick="selectStatsTopic(\'' + jsArg(t.key) + '\')">' +
+        return '<button type="button" class="mast-item' + (isSel ? " sel" : "") + '" aria-pressed="' + isSel + '" onclick="selectStatsTopic(\'' + jsArg(t.key) + '\')">' +
           '<div class="pg-head" style="margin:0"><div class="kv">' + bagChip(t.bag) + "<b>" + esc(t.topic) + '</b></div><span class="num xs-txt">' + (t.m !== null ? "<b>" + t.m + "</b>/100" : t.st.n + "/3 · " + acc + "%") + "</span></div>" +
           '<div class="bar' + (t.m !== null && t.m < 80 ? " warn" : "") + '" style="margin:.15rem 0 0"><i style="width:' + (t.m !== null ? t.m : acc) + '%"></i><span class="tick" style="left:80%"></span></div></button>';
       }).join("") + "</div>";
@@ -2356,7 +2826,7 @@ function renderStats() {
       if (selTopic) {
         var sAcc = Math.round((selTopic.st.best / Math.max(1, selTopic.st.n)) * 100);
         var sAvg = selTopic.st.secN > 0 ? Math.round(selTopic.st.sec / selTopic.st.secN) : null;
-        inspHtml = '<aside class="inspector-pane" aria-label="Detail topik terpilih"><div class="pg-head"><h2>' + esc(selTopic.topic) + "</h2>" + bagChip(selTopic.bag) + "</div>" +
+        inspHtml = '<aside class="inspector-pane" data-specular aria-label="Detail topik terpilih"><div class="pg-head"><h2>' + esc(selTopic.topic) + "</h2>" + bagChip(selTopic.bag) + "</div>" +
           '<dl class="inspector-kv">' +
           '<div><dt>Penguasaan</dt><dd class="num">' + (selTopic.m !== null ? selTopic.m + " / 100" : "Butuh " + (3 - selTopic.st.n) + " soal lagi") + "</dd></div>" +
           '<div><dt>Akurasi</dt><dd class="num">' + sAcc + "% (" + selTopic.st.best + "/" + selTopic.st.n + ")</dd></div>" +
@@ -2369,8 +2839,8 @@ function renderStats() {
   }
 
   var signed = typeof FB !== "undefined" && FB && FB.user, notifOn = notifReady();
-  h += '<div class="sec-head"><h2>Pengaturan</h2></div><section class="card">' +
-    '<div class="set-row"><div><b>Tampilan</b><div class="muted xs-txt">Tema baca &amp; ukuran huruf soal</div></div><div class="set-acts">' + themeSegHTML() + fsCtlHTML() + "</div></div>" +
+  h += '<div class="sec-head"><h2>Pengaturan</h2></div><section class="card" data-specular>' +
+    '<div class="set-row"><div><b>Tampilan Optik</b><div class="muted xs-txt">Tema baca &amp; ukuran huruf soal</div></div><div class="set-acts">' + themeSegHTML() + fsCtlHTML() + "</div></div>" +
     '<div class="set-row"><div><b>Akun</b><div class="muted xs-txt" id="syncStatus">' + (signed ? esc(FB.user.email || "Tersinkron") : "Mode tamu (lokal)") + '</div></div><div class="set-acts">' + (signed ? '<button type="button" class="btn ghost xs" onclick="doSignOut()">Keluar</button>' : '<button type="button" class="btn brand xs" onclick="openAccount()">Masuk</button>') + "</div></div>" +
     '<div class="set-row"><div><b>Cadangan Data</b><div class="muted xs-txt">Ekspor atau impor file JSON</div></div><div class="set-acts"><button type="button" class="btn ghost xs" onclick="exportProgress()">Ekspor</button><button type="button" class="btn ghost xs" onclick="document.getElementById(\'impFile\').click()">Impor</button><input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importProgressFile(this)"></div></div>' +
     '<div class="set-row"><div><b>Notifikasi Review</b><div class="muted xs-txt">' + (notifOn ? "Aktif" : "Nonaktif") + '</div></div><div class="set-acts">' + (notifOn ? '<button type="button" class="btn ghost xs" onclick="disableNotif()">Matikan</button>' : '<button type="button" class="btn soft xs" onclick="enableNotif()">Aktifkan</button>') + "</div></div>" +
@@ -2378,6 +2848,7 @@ function renderStats() {
     "</section></div>";
   app.innerHTML = h;
   syncThemeUI();
+  spAttachInteractions(app);
 }
 function confirmReset() {
   openSheet("Reset progres?", '<p class="muted small">Semua riwayat, streak, dan antrean review di perangkat ini akan dihapus permanen.</p><div class="grid" style="margin-top:.9rem"><button type="button" class="btn ghost block" onclick="closeSheet()" autofocus>Batal</button><button type="button" class="btn danger block" onclick="doReset()">Ya, reset progres</button></div>');
@@ -2385,7 +2856,7 @@ function confirmReset() {
 function doReset() { S = freshState(); save(); clearAllSessions(); closeSheet(); go("home"); toast("Progres direset."); }
 
 /* ==========================================================================
-   16. FIREBASE SYNC (OPSIONAL, LAZY ON DEMAND)
+   17. FIREBASE SYNC (OPSIONAL, LAZY ON DEMAND)
    ========================================================================== */
 var FB = null;
 function syncStatusText() {
@@ -2504,15 +2975,35 @@ function doEmailAuth(signup) {
 function doSignOut() { if (FB && FB.auth) FB.mod.signOut(FB.auth).catch(function () { toast("Gagal keluar."); }); }
 
 /* ==========================================================================
-   17. INIT (INSTANT FIRST PAINT)
+   18. INIT (INSTANT ZERO-SPINNER FIRST PAINT + SPATIAL FIELD BOOT)
    ========================================================================== */
 function init() {
   loadState();
+
+  /* Boot Spatial Optical Horizon & Command Lens */
+  if (hasSp("initField")) {
+    try { sp().initField(document.getElementById("opticalField")); } catch (e) {}
+  }
+  if (hasSp("bindCommandLens")) {
+    try {
+      sp().bindCommandLens(cmdLensDlg, {
+        onOpen: onCmdLensOpen,
+        onQuery: onCmdLensQuery,
+        onSelect: onCmdLensSelect
+      });
+    } catch (e) { bindCommandLensFallback(); }
+  } else {
+    bindCommandLensFallback();
+  }
+
   syncThemeUI();
+  setFocus(false);
   setNav(true);
+  spAmbient("idle", { route: "home" });
   renderHome();
   requestAnimationFrame(function () { syncNavPills(true); });
   maybeNotify(false);
+
   try {
     if (localStorage.getItem("lolosin.fbhint") === "1" || sessionStorage.getItem("lolosin.gredir") === "1") initFirebase();
   } catch (e) {}
